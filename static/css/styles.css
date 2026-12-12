@@ -1,0 +1,371 @@
+/* =========================================================
+   styles.css — دستیار حساب‌داری
+   رنگ‌ها فقط از theme.css خوانده می‌شوند (روشن/تاریک).
+   (بروزرسانی ۴) منوی نوار بالا: تک‌ردیفی، فشرده و شکیل.
+   ========================================================= */
+:root {
+  --bg: #f2f4f9;
+  --ink: #171c28;
+  --card: #ffffff;
+  --muted: #65708d;
+  --line: #e2e6f0;
+  --brand: #4338ca;
+  --brand-ink: #eef0ff;
+  --red: #e5484d;
+  --yellow: #d9a836;
+  --green: #2c9a56;
+}
+* { box-sizing: border-box; }
+/* عنصر hidden هرگز نباید با display:flex/grid قالب کلاس خنثی شود
+   (مثلاً voice-confirm که display:flex دارد) */
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Vazirmatn", "Sahel", Tahoma, sans-serif;
+  font-size: 14px;
+}
+
+/* ================= نوار بالا (تک‌ردیفی فشرده) =================
+   (بروزرسانی ۷) رفع تداخل آیکن‌ها در desktop:
+   - هر بخش flex-shrink:0 دارد و هیچ‌وقت له نمی‌شود؛
+   - منو (.tabs) در باکس خودش اسکرول می‌شود و محتوایش هرگز روی
+     toggle زبان/تم نمی‌ریزد؛
+   - عرض نوار تا 1240px باز شده و برندِ متنی در عرض‌های میانی پنهان
+     می‌شود تا همه‌چیز در یک ردیف جا شود.
+   ================================================================ */
+.appbar {
+  background: linear-gradient(135deg, var(--brand), #6d28d9);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 2px 10px rgba(0,0,0,.22);
+}
+.appbar-inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  max-width: 1240px;
+  margin: 0 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.appbar-inner::-webkit-scrollbar { display: none; }
+.appbar-inner > * { flex-shrink: 0; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14.5px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.brand-icon { width: 21px; height: 21px; flex: 0 0 auto; }
+
+/* ساعت زندهٔ تاریخ/زمان (بروزرسانی ۱) */
+.clock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.clock-pill svg { width: 14px; height: 14px; opacity: .9; }
+.clock-dash { opacity: .55; }
+
+/* منوی فشرده با آیکون — در باکس خودش اسکرول می‌شود (ضدتداخل) */
+.tabs {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-ink);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .15s ease;
+  flex: 0 0 auto; /* آیتم‌های منو هرگز له نمی‌شوند */
+}
+.tabs a svg { width: 15px; height: 15px; opacity: .85; flex: 0 0 auto; }
+.tabs a:hover { background: rgba(255,255,255,.16); }
+.tabs a.active {
+  background: rgba(255,255,255,.2);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+  color: #fff;
+}
+.tabs a.active svg { opacity: 1; }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+/* ================= بدنه ================= */
+.container { max-width: 940px; margin: 16px auto 60px; padding: 0 14px; }
+.footer { text-align: center; color: var(--muted); padding: 14px 0; }
+h1, h2, h3 { margin: 4px 0 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.muted { color: var(--muted); font-size: 13px; }
+.price { font-weight: 700; white-space: nowrap; }
+.num.pos { color: var(--green); }
+.num.neg { color: var(--red); }
+.price.pos { color: var(--green); }
+.price.neg { color: var(--ink); }
+
+.btn {
+  background: var(--brand);
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 14px;
+}
+.btn.ghost { background: transparent; color: var(--brand); border: 1px solid var(--line); }
+.btn.danger { background: var(--red); }
+.btn.block { width: 100%; text-align: center; justify-content: center; }
+.btn.sm { padding: 6px 10px; font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; }
+form { margin: 0; }
+input, select, textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfcfe;
+  color: var(--ink);
+  width: 100%;
+}
+.fbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.fbar > * { flex: 1 1 130px; }
+.fbar .btn { flex: 0 0 auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: right; color: var(--muted); font-weight: 500; font-size: 12.5px; border-bottom: 1px solid var(--line); padding: 8px 6px; }
+td { padding: 9px 6px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+.table-scroll { overflow-x: auto; }
+.messages { max-width: 940px; margin: 10px auto 0; padding: 0 14px; }
+.alert { border-radius: 10px; padding: 10px 14px; margin: 0 0 8px; }
+.alert.success { background: #d9f0e3; color: var(--green); }
+.alert.error, .alert.warning { background: #fadadd; color: var(--red); }
+.alert.info { background: #dce3ff; color: var(--brand); }
+.badge { padding: 2px 8px; border-radius: 999px; background: rgba(120,130,160,.14); }
+.badge.b-expense { background: rgba(229,72,77,.14); color: var(--red); }
+.badge.b-income { background: rgba(44,154,86,.16); color: var(--green); }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 15px; }
+.stat .lbl { color: var(--muted); }
+.stat .num { font-size: 17px; font-weight: 700; margin-top: 5px; }
+.reminder { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 5px; }
+.reminder.red { border-color: var(--red); }
+.reminder.red .days { color: var(--red); }
+.reminder.yellow { border-color: var(--yellow); }
+.reminder.yellow .days { color: var(--yellow); }
+.reminder.green .days { color: var(--green); }
+.reminder .d1 { font-size: 13.5px; }
+.reminder .d2 { color: var(--muted); font-size: 12.5px; }
+.auth-wrap { display: flex; align-items: center; justify-content: center; min-height: 90vh; }
+.auth-card { width: 320px; }
+.errorlist { color: var(--red); font-size: 12.5px; list-style: none; margin: 0 0 6px; padding: 0; }
+
+/* فیلدهای فرم دستی (expense_form / car_form) */
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.field-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field-row .field { flex: 1 1 160px; min-width: 0; }
+
+/* ---------- نمودار داشبورد (بروزرسانی ۵) ---------- */
+.chart-wrap { margin-top: 8px; width: 100%; }
+.chart-wrap svg { width: 100%; height: auto; display: block; }
+.bar-exp:hover, .bar-inc:hover { opacity: .8; }
+.legend { display: flex; gap: 16px; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.legend .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.legend .dot.exp { background: #e5484d; }
+.legend .dot.inc { background: #2c9a56; }
+.chart-nav strong { font-size: 13.5px; min-width: 110px; text-align: center; }
+
+/* ---------- ورود صوتی (بروزرسانی ۶) ---------- */
+.voice-box { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 12px; }
+.switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .slider {
+  width: 40px; height: 22px;
+  background: rgba(120,130,160,.35);
+  border-radius: 999px;
+  position: relative;
+  transition: background .2s ease;
+  flex: 0 0 auto;
+}
+.switch .slider::after {
+  content: "";
+  position: absolute;
+  top: 3px; inset-inline-start: 3px;
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .2s ease;
+}
+.switch input:checked + .slider { background: var(--green); }
+.switch input:checked + .slider::after { transform: translateX(-18px); }
+html[dir="ltr"] .switch input:checked + .slider::after { transform: translateX(18px); }
+.switch-label { font-weight: 700; font-size: 13.5px; }
+
+.voice-panel {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--field, #fbfcfe);
+}
+.voice-question { margin: 0 0 6px; font-weight: 700; }
+.voice-template {
+  margin: 0 0 4px;
+  background: var(--info-bg, #dce3ff);
+  color: var(--brand-text, var(--brand));
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.voice-example { margin: 0 0 10px; }
+.voice-controls { margin-bottom: 8px; flex-wrap: wrap; }
+.mic-btn svg { width: 16px; height: 16px; }
+.mic-btn.listening {
+  background: var(--red);
+  animation: micPulse 1.2s ease-in-out infinite;
+}
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, .45); }
+  50% { box-shadow: 0 0 0 8px rgba(229, 72, 77, 0); }
+}
+#voice-transcript { margin-top: 4px; width: 100%; }
+.voice-confirm {
+  margin-top: 10px;
+  background: var(--success-bg, #d9f0e3);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.voice-confirm-text { font-weight: 700; font-size: 13.5px; }
+.voice-error {
+  margin: 8px 0 0;
+  background: var(--danger-bg, #fadadd);
+  color: var(--red);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.voice-unsupported { margin: 6px 0 0; }
+
+/* راهنمای فعال‌سازی میکروفون کروم (بروزرسانی ۷) */
+.mic-help {
+  margin: 10px 0 0;
+  background: var(--warning-bg, #f6ecd2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.mic-help-title { margin: 0 0 6px; font-weight: 800; color: var(--ink); }
+.mic-help-steps { margin: 0; padding-inline-start: 18px; line-height: 1.9; color: var(--ink); }
+.mic-help-http { margin: 8px 0 0; font-weight: 700; color: var(--red); }
+.mic-help .btn { margin-top: 8px; }
+
+/* ---------- مودال افزودن وسیله (vehicle_list.html) ---------- */
+dialog.vehicle-dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 16px;
+  width: min(360px, 90vw);
+}
+dialog.vehicle-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+
+/* ---------- صفحهٔ ورود ---------- */
+.auth-actions {
+  position: fixed;
+  inset-inline-end: 14px;
+  inset-block-start: 14px;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+}
+.auth-actions .icon-btn { background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.auth-actions .icon-btn:hover { background: var(--field); }
+.auth-actions .icon-btn.lang-btn { border-color: var(--line); }
+.auth-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.auth-clock {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 700px) {
+  .container { margin-bottom: 90px; }
+  td.price { font-size: 13px; }
+  .brand-name { display: none; }          /* موبایل: فقط آیکون برند */
+  .clock-pill .clock-date { display: none; } /* موبایل: فقط ساعت زنده */
+  .clock-dash { display: none; }
+  .tabs a span { display: none; }          /* موبایل: فقط آیکون منو */
+  .tabs a { padding: 8px; }
+  .tabs a.active span, .tabs a.active { font-size: 12px; }
+}
+
+/* دسکتاپ با عرض میانی (تا 1220px): متنِ برند پنهان می‌شود تا آیکن‌های
+   toggle زبان/تم روی منو نیفتند؛ ساعت و تاریخ کامل باقی می‌ماند. */
+@media (min-width: 701px) and (max-width: 1220px) {
+  .brand-name { display: none; }
+  .tabs a { padding: 6px 8px; }
+}

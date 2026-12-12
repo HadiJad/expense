@@ -1,0 +1,14 @@
+# Runtime dependencies for the accounting assistant.
+# Offline install: pip install --no-index --find-links wheels -r requirements.txt
+# Build wheels for the current architecture: bash scripts/build_wheels.sh
+Django==5.2.19
+jdatetime==6.1.1
+Pillow==11.3.0
+pytesseract==0.3.13
+whitenoise==6.9.0
+gunicorn==23.0.0
+
+# System dependency (not installable with pip):
+#   Tesseract OCR + Persian language data
+#   Debian/Ubuntu: sudo apt install tesseract-ocr tesseract-ocr-fas
+# OCR is optional; invoices stay in "pending" state when Tesseract is absent.

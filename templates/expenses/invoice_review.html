@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n jalali_extras %}
+{% block title %}{% translate "Invoice review" %}{% endblock %}
+{% block content %}
+{% translate "Invoice review" as review_title %}
+<h1>{{ review_title }}</h1>
+
+<div class="card" style="max-width: 720px">
+  <div class="row" style="justify-content: space-between">
+    <span class="muted">{% translate "Status:" %} {{ invoice.get_status_display }}</span>
+    {% if invoice.image %}<a class="btn ghost sm" href="{{ invoice.image.url }}" target="_blank">{% translate "View image" %}</a>{% endif %}
+  </div>
+
+  <h3 style="margin-top: 14px">{% translate "1) Fix invoice date and time" %}</h3>
+  <form method="post">
+    {% csrf_token %}
+    <div class="fbar">
+      <label>{% translate "Date" %}
+        <input type="text" name="invoice_date" class="form-control jalali-input" data-jalali-datepicker="1" data-date-only="1" autocomplete="off" dir="ltr" inputmode="numeric" value="{% if invoice.invoice_date %}{{ invoice.invoice_date|jdate_num }}{% endif %}" placeholder="۱۴۰۴/۰۵/۱۲">
+      </label>
+      <label>{% translate "Time" %}
+        <div class="time-field-wrap">
+          <input type="text" id="invoice_time_input" name="invoice_time" class="form-control clock-input" data-clock="1" autocomplete="off" dir="ltr" inputmode="numeric" value="{% if invoice.invoice_time %}{{ invoice.invoice_time|jtime }}{% endif %}" placeholder="۱۴:۳۵">
+          <button type="button" class="clock-open-btn" data-clock-open="invoice_time_input" aria-label="{% translate 'Open clock dial' %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </button>
+        </div>
+      </label>
+      <button type="submit" name="action" value="save" class="btn ghost">{% translate "Save" %}</button>
+    </div>
+
+    <h3 style="margin-top: 20px">{% translate "2) Recognized lines" %}</h3>
+    {% if lines %}
+      <table>
+        <thead><tr><th>{% translate "Description" %}</th><th>{% translate "Qty" %}</th><th>{% translate "Unit price" %}</th><th>{% translate "Total" %}</th><th>{% translate "Remove" %}</th></tr></thead>
+        <tbody>
+          {% for line in lines %}
+          <tr>
+            <td><input type="text" name="item_{{ line.pk }}" value="{{ line.item_name }}"></td>
+            <td><input type="text" name="qty_{{ line.pk }}" value="{{ line.qty|fa_qty }}" style="width:90px"></td>
+            <td><input type="text" name="unit_{{ line.pk }}" value="{{ line.unit_price|fa }}" style="width:130px"></td>
+            <td><input type="text" name="total_{{ line.pk }}" value="{{ line.total|fa }}" style="width:130px"></td>
+            <td style="text-align:center"><input type="checkbox" name="remove_{{ line.pk }}" value="1"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">{% translate "No line recognized; add manually with the form below." %}</p>
+    {% endif %}
+
+    <h3 style="margin-top: 20px">{% translate "3) Add a line manually" %}</h3>
+    <div class="fbar">
+      <input type="text" name="new_item" placeholder="{% translate 'Description' %}">
+      <input type="text" name="new_qty" placeholder="{% translate 'Qty' %}">
+      <input type="text" name="new_unit" placeholder="{% translate 'Unit price' %}">
+      <input type="text" name="new_total" placeholder="{% translate 'Total (optional)' %}">
+      <button type="submit" name="action" value="save" class="btn ghost">{% translate "Add + save" %}</button>
+    </div>
+
+    <h3 style="margin-top: 20px">{% translate "4) Final confirmation" %}</h3>
+    <div class="fbar">
+      <select name="category">
+        <option value="">— {% translate "Default category" %} —</option>
+        {% for c in categories %}
+        <option value="{{ c.pk }}" {% if c == default_category %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" name="action" value="confirm" class="btn">{% translate "Confirm and convert to expense" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

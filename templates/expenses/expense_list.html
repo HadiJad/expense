@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load i18n jalali_extras %}
+{% block title %}{% translate "Expenses" %} — {% translate "Accounting Assistant" %}{% endblock %}
+{% block content %}
+{% translate "General expenses" as list_title %}
+<h1>{{ list_title }}</h1>
+
+<div class="card" style="margin-bottom:14px">
+  <form method="get" action="{% url 'expense_list' %}" class="fbar">
+    <select name="cat">
+      <option value="">{% translate "All categories" %}</option>
+      {% for c in categories %}
+      <option value="{{ c.pk }}" {% if c.pk == selected_category %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="y">
+      {% for yy in years %}<option value="{{ yy }}" {% if yy == year %}selected{% endif %}>{{ yy|fa }}</option>{% endfor %}
+    </select>
+    <select name="m">
+      {% for mo in months %}<option value="{{ mo.value }}" {% if mo.value == month %}selected{% endif %}>{{ mo.name }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn">{% translate "Apply filter" %}</button>
+    <a href="{% url 'expense_list' %}" class="btn ghost">{% translate "Clear" %}</a>
+  </form>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content: space-between; margin-bottom: 12px">
+    <strong>{% if period_label %}{{ period_label }}{% else %}{% translate "Selected period" %}{% endif %}</strong>
+    <span class="price">{% translate "Total:" %} {{ total|money }} {% translate "Toman" %}</span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>#</th><th>{% translate "Date" %}</th><th>{% translate "Time" %}</th><th>{% translate "Category" %}</th><th>{% translate "Description" %}</th><th>{% translate "Qty" %}</th><th>{% translate "Unit price" %}</th><th>{% translate "Total" %}</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for e in expenses %}
+        <tr>
+          <td>{{ e.pk }}</td>
+          <td>{{ e.date|jdate_num }}</td>
+          <td>{% if e.time %}{{ e.time|jtime }}{% endif %}</td>
+          <td>{{ e.category }}</td>
+          <td>{{ e.item_name }}</td>
+          <td>{{ e.qty|fa_qty }}</td>
+          <td class="price">{{ e.unit_price|money }}</td>
+          <td class="price">{{ e.total|money }}</td>
+          <td class="row">
+            <a class="btn sm ghost" href="{% url 'expense_edit' e.pk %}">{% translate "Edit" %}</a>
+            <form method="post" action="{% url 'expense_delete' e.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn sm danger">{% translate "Delete" %}</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="muted">{% translate "No expense recorded in this period." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row" style="margin-top:14px">
+  <a href="{% url 'expense_create' %}" class="btn">+ {% translate "Add expense" %}</a>
+  <a href="{% url 'invoice_upload' %}" class="btn ghost">{% translate "Upload invoice" %}</a>
+</div>
+{% endblock %}

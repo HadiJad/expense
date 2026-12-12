@@ -1,0 +1,106 @@
+/* =========================================================
+   clock_picker.css — ساعت گردان دایره‌ای (بروزرسانی ۳)
+   متغیرهای موضوع از theme.css همین پروژه خوانده می‌شود.
+   ========================================================= */
+
+/* input ساعت + دکمهٔ بازکردن */
+.time-field-wrap { display: flex; gap: 6px; align-items: stretch; position: relative; }
+.time-field-wrap .clock-input { flex: 1; min-width: 0; }
+.clock-open-btn {
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--brand-text);
+  border-radius: 10px;
+  width: 38px;
+  flex: 0 0 auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.clock-open-btn:hover { background: var(--info-bg); }
+.clock-open-btn svg { width: 18px; height: 18px; }
+
+/* ---------- پنجرهٔ پیکر ---------- */
+.cpicker {
+  position: absolute;
+  z-index: 1080;
+  width: 300px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 10px 34px rgb(var(--shadow-color, 15 23 42) / .18);
+  padding: 10px 12px 12px;
+  display: none;
+  user-select: none;
+  touch-action: none;
+}
+
+/* برچسب بالای پیکر (کپسول آبی‌فام مانند مرجع) */
+.cp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.cp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--info-bg);
+  border-radius: 12px;
+  padding: 4px 8px;
+  direction: ltr;
+}
+.cp-seg {
+  border: 0;
+  background: transparent;
+  color: var(--brand-text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.25rem;
+  padding: 2px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  text-align: center;
+}
+.cp-seg-active { background: var(--brand); color: #fff; }
+.cp-colon { font-weight: 700; color: var(--brand-text); font-size: 1.2rem; }
+
+.cp-top-actions { display: flex; align-items: center; gap: 6px; }
+.cp-now {
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.cp-now:hover { background: var(--info-bg); }
+.cp-ok {
+  border: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgb(var(--shadow-color, 15 23 42) / .25);
+}
+.cp-ok svg { width: 20px; height: 20px; }
+.cp-ok:hover { filter: brightness(1.06); }
+
+/* ---------- صفحهٔ دایره ---------- */
+.cp-dial { width: 100%; height: auto; display: block; }
+.cp-tick { stroke: var(--line); stroke-width: 1.6; }
+.cp-tick-major { stroke: var(--muted); stroke-width: 2.2; }
+.cp-num { fill: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.cp-num:hover { fill: var(--brand-text); }
+.cp-num-sel { fill: var(--brand); font-weight: 800; }
+.cp-needle line { stroke: var(--ink); stroke-width: 2.4; }
+.cp-knob { fill: var(--info-bg); stroke: #14b8a6; stroke-width: 3; }   /* نشانگر فیروزه‌ای نوک عقربه */
+.cp-knob-inner { fill: #14b8a6; }
+.cp-center { fill: var(--ink); }

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Vehicles" %}{% endblock %}
+{% block content %}
+{% translate "Vehicles" as vehicles_title %}
+<div class="row" style="justify-content: space-between; margin-bottom: 14px">
+  <h1 style="margin: 0">{{ vehicles_title }}</h1>
+  <a href="{% url 'vehicle_create' %}" id="btn-new-vehicle" class="btn">+ {% translate "New vehicle" %}</a>
+</div>
+<div class="grid">
+  {% for v in vehicles %}
+  <div class="card">
+    <div class="row" style="justify-content: space-between">
+      <strong>{{ v.name }}</strong>
+      <span class="badge">{{ v.plate }}</span>
+    </div>
+    {% if v.note %}<p class="muted">{{ v.note }}</p>{% endif %}
+    <div class="row">
+      <a href="{% url 'vehicle_edit' v.pk %}" class="btn sm ghost">{% translate "Edit" %}</a>
+      <a href="{% url 'car_list' %}" class="btn sm ghost">{% translate "Expenses" %}</a>
+      <form method="post" action="{% url 'vehicle_delete' v.pk %}">
+        {% csrf_token %}<button type="submit" class="btn sm danger">{% translate "Delete" %}</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card muted">{% translate "No vehicle recorded; create a vehicle first to record car expenses." %}</div>
+  {% endfor %}
+</div>
+
+<dialog id="vehicle-dialog" class="vehicle-dialog">
+  <h2 style="margin-top: 0">{% translate "Add new vehicle" %}</h2>
+  <form id="vehicle-form" method="post" action="{% url 'vehicle_create' %}">
+    <div class="vehicle-fields">
+      {% include "vehicles/_vehicle_form_fields.html" with form=form %}
+    </div>
+    <div class="row" style="margin-top: 12px">
+      <button type="submit" class="btn">{% translate "Save" %}</button>
+      <button type="button" class="btn ghost" id="vehicle-cancel">{% translate "Cancel" %}</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  var dlg = document.getElementById('vehicle-dialog');
+  var btn = document.getElementById('btn-new-vehicle');
+  var form = document.getElementById('vehicle-form');
+  if (!dlg || !btn || !form || typeof dlg.showModal !== 'function') return;
+  btn.addEventListener('click', function (e) {
+    e.preventDefault();
+    dlg.showModal();
+  });
+  document.getElementById('vehicle-cancel').addEventListener('click', function () { dlg.close(); });
+  form.addEventListener('submit', function (e) {
+    if (!window.fetch) return;
+    e.preventDefault();
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function (res) {
+      return res.text().then(function (text) { return { ok: res.ok, text: text }; });
+    }).then(function (r) {
+      if (r.ok) { dlg.close(); location.reload(); }
+      else { form.querySelector('.vehicle-fields').innerHTML = r.text; }
+    }).catch(function () { form.submit(); });
+  });
+})();
+</script>
+{% endblock %}

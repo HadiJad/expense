@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 500px">
+  <h2>{{ title }}</h2>
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="field">
+      <label for="{{ form.vehicle.id_for_label }}">{{ form.vehicle.label }}</label>
+      {{ form.vehicle }}
+      {{ form.vehicle.errors }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+      {{ form.date }}
+      {{ form.date.errors }}
+    </div>
+
+    <div class="field field-time">
+      <label for="{{ form.time.id_for_label }}">{{ form.time.label }}</label>
+      <div class="time-field-wrap">
+        {{ form.time }}
+        <button type="button" class="clock-open-btn" data-clock-open="{{ form.time.id_for_label }}" aria-label="{% translate 'Open clock dial' %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+      </div>
+      {{ form.time.errors }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+      {{ form.category }}
+      {{ form.category.errors }}
+    </div>
+
+    <div class="field">
+      <label for="{{ form.item_name.id_for_label }}">{{ form.item_name.label }}</label>
+      {{ form.item_name }}
+      {{ form.item_name.errors }}
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+        {{ form.amount }}
+        {{ form.amount.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.odometer.id_for_label }}">{{ form.odometer.label }}</label>
+        {{ form.odometer }}
+        {{ form.odometer.errors }}
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+      {{ form.note }}
+      {{ form.note.errors }}
+    </div>
+
+    <div class="row" style="margin-top: 12px">
+      <button type="submit" class="btn">{% translate "Save" %}</button>
+      <a href="{% url 'car_list' %}" class="btn ghost">{% translate "Back" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

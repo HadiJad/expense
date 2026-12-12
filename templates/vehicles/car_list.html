@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load i18n jalali_extras %}
+{% block title %}{% translate "Car expenses" %}{% endblock %}
+{% block content %}
+{% translate "Car expenses" as car_title %}
+<h1>{{ car_title }}</h1>
+
+<div class="card" style="margin-bottom:14px">
+  <form method="get" action="{% url 'car_list' %}" class="fbar">
+    <select name="category">
+      <option value="">{% translate "All types" %}</option>
+      {% for c in categories %}
+      <option value="{{ c.0 }}" {% if c.0 == selected_category %}selected{% endif %}>{{ c.1 }}</option>
+      {% endfor %}
+    </select>
+    <select name="vehicle">
+      <option value="">{% translate "All vehicles" %}</option>
+      {% for v in vehicles %}
+      <option value="{{ v.pk }}" {% if v.pk == selected_vehicle %}selected{% endif %}>{{ v.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="y">
+      {% for yy in years %}<option value="{{ yy }}" {% if yy == year %}selected{% endif %}>{{ yy|fa }}</option>{% endfor %}
+    </select>
+    <select name="m">
+      {% for mo in months %}<option value="{{ mo.value }}" {% if mo.value == month %}selected{% endif %}>{{ mo.name }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn">{% translate "Apply filter" %}</button>
+    <a href="{% url 'car_list' %}" class="btn ghost">{% translate "Clear" %}</a>
+  </form>
+</div>
+
+{% if per_vehicle %}
+<div class="card" style="margin-bottom:14px">
+  <h3 style="margin-top:0">{% translate "Total per vehicle" %}</h3>
+  <table>
+    <thead><tr><th>{% translate "Vehicle" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+    <tbody>
+      {% for row in per_vehicle %}
+      <tr><td>{{ row.vehicle }}</td><td class="price">{{ row.total|money }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="row" style="justify-content: space-between; margin-bottom: 12px">
+    <strong>{% translate "Recorded expenses" %}</strong>
+    <span class="price">{% translate "Total:" %} {{ total|money }} {% translate "Toman" %}</span>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>#</th><th>{% translate "Date" %}</th><th>{% translate "Time" %}</th><th>{% translate "Vehicle" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Odometer" %}</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for ce in expenses %}
+        <tr>
+          <td>{{ ce.pk }}</td>
+          <td>{{ ce.date|jdate_num }}</td>
+          <td>{% if ce.time %}{{ ce.time|jtime }}{% endif %}</td>
+          <td>{{ ce.vehicle }}</td>
+          <td>{{ ce.get_category_display }}</td>
+          <td>{{ ce.item_name }}</td>
+          <td class="price">{{ ce.amount|money }}</td>
+          <td>{% if ce.odometer %}{{ ce.odometer|fa }}{% endif %}</td>
+          <td class="row">
+            <a class="btn sm ghost" href="{% url 'car_edit' ce.pk %}">{% translate "Edit" %}</a>
+            <form method="post" action="{% url 'car_delete' ce.pk %}">
+              {% csrf_token %}<button type="submit" class="btn sm danger">{% translate "Delete" %}</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="muted">{% translate "No car expense for these filters." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row" style="margin-top:14px">
+  <a href="{% url 'car_create' %}" class="btn">+ {% translate "Add car expense" %}</a>
+  <a href="{% url 'vehicle_list' %}" class="btn ghost">{% translate "Manage vehicles" %}</a>
+</div>
+{% endblock %}

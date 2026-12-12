@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n jalali_extras %}
+{% block title %}{% translate "Invoice upload" %}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 560px">
+  <h2>{% translate "Invoice upload (offline OCR)" %}</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="row" style="margin-top: 12px">
+      <button type="submit" class="btn">{% translate "Upload and process" %}</button>
+      <a href="{% url 'expense_list' %}" class="btn ghost">{% translate "All expenses" %}</a>
+    </div>
+  </form>
+  <p class="muted">{% translate "Send the invoice image; if Tesseract is installed, date/time and lines are recognized. Otherwise the image stays ready for manual entry." %}</p>
+</div>
+
+{% if pending %}
+<div class="card" style="margin-top: 16px">
+  <h3>{% translate "Invoices awaiting confirmation" %}</h3>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>{% translate "Uploaded" %}</th><th>{% translate "Invoice date" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for i in pending %}
+        <tr>
+          <td>{{ i.uploaded_at|jdate }}</td>
+          <td>{% if i.invoice_date %}{{ i.invoice_date|jdate_num }}{% else %}—{% endif %}</td>
+          <td><span class="badge">{{ i.get_status_display }}</span></td>
+          <td><a class="btn sm ghost" href="{% url 'invoice_review' i.pk %}">{% translate "Review" %}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

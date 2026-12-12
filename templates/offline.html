@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<div class="card">
+  <h2>{% translate "Offline" %}</h2>
+  <p>{% translate "This page is not available in offline mode." %}</p>
+  <button onclick="location.reload()">{% translate "Try again" %}</button>
+</div>
+{% endblock %}

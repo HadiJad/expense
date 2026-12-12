@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% comment %}
+معمول‌سازی پنل مدیریت — تقویم شمسی (jalali_picker.js) در همهٔ صفحات پنل.
+{% endcomment %}
+{% load static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static 'js/jalali_picker.js' %}" defer></script>
+{% endblock %}

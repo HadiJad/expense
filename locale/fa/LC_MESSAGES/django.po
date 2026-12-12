@@ -1,0 +1,757 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: expense 1.2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
+"Last-Translator: expense project\n"
+"Language-Team: fa\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 0);\n"
+
+msgid "%(error)s You can complete the data manually on the next page."
+msgstr "%(error)s می‌توانید داده‌ها را در صفحهٔ بعد دستی تکمیل کنید."
+
+msgid "%(n)s days left until %(period)s"
+msgstr "%(n)s روز تا %(period)s مانده"
+
+msgid "%(n)s days overdue for %(period)s"
+msgstr "%(n)s روز از %(period)s گذشته"
+
+msgid "%(type)s of vehicle %(vehicle)s was done."
+msgstr "«%(type)s» خودروی %(vehicle)s انجام شد."
+
+msgid "1) Fix invoice date and time"
+msgstr "۱) اصلاح تاریخ و ساعت فاکتور"
+
+msgid "2) Recognized lines"
+msgstr "۲) ردیف‌های شناسایی‌شده"
+
+msgid "3) Add a line manually"
+msgstr "۳) افزودن ردیف دستی"
+
+msgid "4) Final confirmation"
+msgstr "۴) تأیید نهایی"
+
+msgid "Accounting Assistant"
+msgstr "دستیار حساب‌داری"
+
+msgid "Add"
+msgstr "افزودن"
+
+msgid "Add + save"
+msgstr "افزودن + ذخیره"
+
+msgid "Add car expense"
+msgstr "ثبت هزینهٔ خودرو"
+
+msgid "Add expense"
+msgstr "ثبت هزینه"
+
+msgid "Add income"
+msgstr "ثبت درآمد"
+
+msgid "Add new vehicle"
+msgstr "افزودن وسیلهٔ جدید"
+
+msgid "After changing the settings, reload this page (F5) and press Start listening again."
+msgstr "پس از تغییر تنظیمات، این صفحه را دوباره بارگذاری کنید (F5) و دوباره «شروع ضبط» را بزنید."
+
+msgid "All categories"
+msgstr "همهٔ دسته‌ها"
+
+msgid "All expenses"
+msgstr "همهٔ هزینه‌ها"
+
+msgid "All types"
+msgstr "همهٔ انواع"
+
+msgid "All vehicles"
+msgstr "همهٔ وسایل"
+
+msgid "Amount"
+msgstr "مبلغ"
+
+msgid "Apply filter"
+msgstr "اعمال فیلتر"
+
+msgid "Awaiting recognition"
+msgstr "در انتظار شناسایی"
+
+msgid "Back"
+msgstr "بازگشت"
+
+msgid "Balance (income − expenses)"
+msgstr "مانده (درآمد − هزینه)"
+
+msgid "Battery"
+msgstr "باتری"
+
+msgid "Cancel"
+msgstr "انصراف"
+
+msgid "Car"
+msgstr "خودرو"
+
+msgid "Car expense"
+msgstr "هزینهٔ خودرو"
+
+msgid "Car expense deleted."
+msgstr "هزینهٔ خودرو حذف شد."
+
+msgid "Car expense saved; the maintenance schedule was updated."
+msgstr "هزینهٔ خودرو ثبت شد؛ برنامهٔ نگهداری به‌روز شد."
+
+msgid "Car expenses"
+msgstr "هزینه‌های خودرو"
+
+msgid "Car expenses this month"
+msgstr "جمع خودرو این ماه"
+
+msgid "Category"
+msgstr "دسته"
+
+msgid "Category \"%(name)s\" added."
+msgstr "دستهٔ «%(name)s» افزوده شد."
+
+msgid "Category \"%(name)s\" deleted."
+msgstr "دستهٔ «%(name)s» حذف شد."
+
+msgid "Category name"
+msgstr "نام دسته"
+
+msgid "Category name cannot be empty."
+msgstr "نام دسته نمی‌تواند خالی باشد."
+
+msgid "Category not found."
+msgstr "دسته یافت نشد."
+
+msgid "Category saved."
+msgstr "دسته ذخیره شد."
+
+msgid "Changes saved."
+msgstr "تغییرات ذخیره شد."
+
+msgid "Changes saved. Press the Confirm button to affect expenses."
+msgstr "تغییرات ذخیره شد. برای اثرگذاری در هزینه‌ها، دکمهٔ «تأیید» را بزنید."
+
+msgid "Changes saved; the maintenance schedule was updated."
+msgstr "تغییرات ذخیره شد؛ برنامهٔ نگهداری به‌روز شد."
+
+msgid "Clear"
+msgstr "پاک کردن"
+
+msgid "Confirm and convert to expense"
+msgstr "تأیید و تبدیل به هزینه"
+
+msgid "Confirm and save"
+msgstr "تأیید و ذخیره"
+
+msgid "Confirmed"
+msgstr "تأییدشده"
+
+msgid "create a vehicle"
+msgstr "ایجاد وسیله"
+
+msgid "Dashboard"
+msgstr "داشبورد"
+
+msgid "Dashboard setting"
+msgstr "تنظیم داشبورد"
+
+msgid "Dashboard settings"
+msgstr "تنظیمات داشبورد"
+
+msgid "Dashboard switches saved."
+msgstr "سوییچ‌های داشبورد ذخیره شد."
+
+msgid "Dashboard visibility switches for maintenance"
+msgstr "سوییچ نمایش مراقبت‌ها در داشبورد"
+
+msgid "Date"
+msgstr "تاریخ"
+
+msgid "Date (Jalali)"
+msgstr "تاریخ شمسی"
+
+msgid "days"
+msgstr "روز"
+
+msgid "Default category"
+msgstr "دستهٔ پیش‌فرض"
+
+msgid "Default interval (days)"
+msgstr "بازهٔ پیش‌فرض (روز)"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Description"
+msgstr "شرح"
+
+msgid "Done"
+msgstr "انجام‌شده"
+
+msgid "Due:"
+msgstr "موعد:"
+
+msgid "Edit"
+msgstr "تغییر"
+
+msgid "Edit vehicle: %(name)s"
+msgstr "ویرایش خودرو: %(name)s"
+
+msgid "Edit: %(item)s"
+msgstr "ویرایش: %(item)s"
+
+msgid "English"
+msgstr "انگلیسی"
+
+msgid "Enter a date; like 1403/05/12 or 1403/05/12 14:05"
+msgstr "تاریخ را وارد کنید؛ مثل ۱۴۰۳/۰۵/۱۲ یا ۱۴۰۳/۰۵/۱۲ ۱۴:۰۵"
+
+msgid "Example: on date 1404/09/11 at time 11:30 category food description salty puffs qty 1 unit price 250000 toman note empty"
+msgstr "مثال: در تاریخ ۱۴۰۴/۰۹/۱۱ ساعت ۱۱:۳۰ دسته خوراکی شرح سند پفک نمکی مینو تعداد یک قیمت واحد ۲۵۰۰۰۰ تومان یادداشت خالی"
+
+msgid "Expense"
+msgstr "هزینه"
+
+msgid "Expense categories"
+msgstr "دسته‌های هزینه"
+
+msgid "Expense category"
+msgstr "دستهٔ هزینه"
+
+msgid "Expense deleted."
+msgstr "هزینه حذف شد."
+
+msgid "Expense description"
+msgstr "شرح هزینه"
+
+msgid "Expenses"
+msgstr "هزینه‌ها"
+
+msgid "Expenses vs income"
+msgstr "هزینه در برابر درآمد"
+
+msgid "Expenses vs income chart"
+msgstr "نمودار هزینه و درآمد"
+
+msgid "Fill fields from text"
+msgstr "پرکردن فیلدها از متن"
+
+msgid "First move or delete the expenses of this category."
+msgstr "ابتدا هزینه‌های این دسته را منتقل یا حذف کنید."
+
+msgid "Fuel"
+msgstr "سوخت"
+
+msgid "General"
+msgstr "عمومی"
+
+msgid "General expense"
+msgstr "هزینهٔ عمومی"
+
+msgid "General expense categories"
+msgstr "دسته‌های هزینهٔ عمومی"
+
+msgid "General expenses"
+msgstr "هزینه‌های عمومی"
+
+msgid "General expenses this month"
+msgstr "جمع عمومی این ماه"
+
+msgid "Hour must be between 0 and 23."
+msgstr "ساعت باید بین ۰ تا ۲۳ باشد."
+
+msgid "In the Chrome address bar, click the icon to the left of the site address, open “Site settings”, and set “Microphone” to “Allow”."
+msgstr "در نوار آدرس کروم، روی آیکن کنار نشانی سایت کلیک کنید، «تنظیمات سایت» را باز کنید و «میکروفون» را روی «اجازه» بگذارید."
+
+msgid "Income"
+msgstr "درآمد"
+
+msgid "Income deleted."
+msgstr "درآمد حذف شد."
+
+msgid "Income saved."
+msgstr "درآمد ثبت شد."
+
+msgid "Income source"
+msgstr "منبع درآمد"
+
+msgid "Income this month"
+msgstr "درآمد این ماه"
+
+msgid "Incomes"
+msgstr "درآمدها"
+
+msgid "Insurance"
+msgstr "بیمه"
+
+msgid "Interval (days)"
+msgstr "بازه (روز)"
+
+msgid "Interval: every"
+msgstr "بازه: هر"
+
+msgid "Invalid amount. Example: 50,000"
+msgstr "مبلغ نامعتبر است. مثال: ۵۰٬۰۰۰"
+
+msgid "Invalid amount. Example: 500,000"
+msgstr "مبلغ نامعتبر است. مثال: ۵۰۰٬۰۰۰"
+
+msgid "Invalid date format. Example: 1404/05/12"
+msgstr "قالب تاریخ نامعتبر است. مثال: ۱۴۰۴/۰۵/۱۲"
+
+msgid "Invalid date format; like 1403/05/12 and for time 14:05"
+msgstr "قالب تاریخ نامعتبر است؛ مثل ۱۴۰۳/۰۵/۱۲ و برای ساعت ۱۴:۰۵"
+
+msgid "Invalid date format; previous date kept."
+msgstr "قالب تاریخ نامعتبر بود؛ تاریخ قبلی حفظ شد."
+
+msgid "Invalid odometer value."
+msgstr "کارکرد نامعتبر است."
+
+msgid "Invalid quantity."
+msgstr "تعداد نامعتبر است."
+
+msgid "Invalid time format; previous time kept."
+msgstr "قالب ساعت نامعتبر بود؛ ساعت قبلی حفظ شد."
+
+msgid "Invoice"
+msgstr "فاکتور"
+
+msgid "Invoice confirmed; %(n)s line(s) were added to expenses."
+msgstr "فاکتور تأیید شد؛ %(n)s ردیف به هزینه‌ها اضافه شد."
+
+msgid "Invoice date"
+msgstr "تاریخ فاکتور"
+
+msgid "Invoice image"
+msgstr "تصویر فاکتور"
+
+msgid "Invoice image file not found; enter the invoice manually."
+msgstr "فایل تصویر فاکتور یافت نشد؛ فاکتور را دستی وارد کنید."
+
+msgid "Invoice line"
+msgstr "ردیف فاکتور"
+
+msgid "Invoice lines"
+msgstr "ردیف‌های فاکتور"
+
+msgid "Invoice OCR"
+msgstr "فاکتور OCR"
+
+msgid "Invoice recognized; review and confirm the data."
+msgstr "فاکتور شناسایی شد؛ داده‌ها را بررسی و تأیید کنید."
+
+msgid "Invoice review"
+msgstr "بررسی فاکتور"
+
+msgid "Invoice time"
+msgstr "ساعت فاکتور"
+
+msgid "Invoice upload"
+msgstr "بارگذاری فاکتور"
+
+msgid "Invoice upload (offline OCR)"
+msgstr "بارگذاری فاکتور (OCR آفلاین)"
+
+msgid "Invoices"
+msgstr "فاکتورها"
+
+msgid "Invoices awaiting confirmation"
+msgstr "فاکتورهای در انتظار تأیید"
+
+msgid "Last done"
+msgstr "آخرین انجام"
+
+msgid "Last:"
+msgstr "آخرین:"
+
+msgid "Login"
+msgstr "ورود"
+
+msgid "Logout"
+msgstr "خروج"
+
+msgid "Main menu"
+msgstr "منوی اصلی"
+
+msgid "Maintenance schedule"
+msgstr "برنامهٔ نگهداری"
+
+msgid "Maintenance schedules"
+msgstr "برنامه‌های نگهداری"
+
+msgid "Maintenance type"
+msgstr "نوع نگهداری"
+
+msgid "Maintenance types"
+msgstr "انواع نگهداری"
+
+msgid "Maintenance types (car)"
+msgstr "انواع مراقبت (نوع خودرو)"
+
+msgid "Manage vehicles"
+msgstr "مدیریت وسایل"
+
+msgid "Manual"
+msgstr "دستی"
+
+msgid "Mark done"
+msgstr "انجام شد"
+
+msgid "Microphone access was denied. To enable it:"
+msgstr "دسترسی به میکروفون داده نشد. برای فعال‌سازی:"
+
+msgid "Minute must be between 0 and 59."
+msgstr "دقیقه باید بین ۰ تا ۵۹ باشد."
+
+msgid "Month %(month)s has only %(days)s days; the entered date is invalid."
+msgstr "ماه %(month)s فقط %(days)s روز دارد؛ تاریخ واردشده نامعتبر است."
+
+msgid "Month must be between 1 and 12."
+msgstr "ماه باید بین ۱ تا ۱۲ باشد."
+
+msgid "Name"
+msgstr "نام"
+
+msgid "Name and a positive (days) interval are required."
+msgstr "نام و بازهٔ (روز) مثبت الزامی است."
+
+msgid "New category name"
+msgstr "نام دستهٔ جدید"
+
+msgid "New expense saved."
+msgstr "هزینهٔ جدید ثبت شد."
+
+msgid "New vehicle"
+msgstr "وسیلهٔ جدید"
+
+msgid "Next due"
+msgstr "موعد بعدی"
+
+msgid "Next due date updated."
+msgstr "موعد بعدی به‌روز شد."
+
+msgid "Next month"
+msgstr "ماه بعد"
+
+msgid "No active reminders. Create maintenance types in Settings."
+msgstr "یادآوری فعال وجود ندارد. از «تنظیمات» انواع نگهداری را بسازید."
+
+msgid "No car expense for these filters."
+msgstr "هیچ هزینهٔ خودرویی برای این فیلترها نیست."
+
+msgid "No category; add one."
+msgstr "دسته‌ای وجود ندارد؛ یکی اضافه کنید."
+
+msgid "No expense recorded in this period."
+msgstr "هیچ هزینه‌ای در این بازه ثبت نشده است."
+
+msgid "No expenses or income recorded in this month."
+msgstr "هیچ هزینه یا درآمدی در این ماه ثبت نشده است."
+
+msgid "No line recognized; add manually with the form below."
+msgstr "ردیفی شناسایی نشد؛ از فرم زیر دستی اضافه کنید."
+
+msgid "No transaction recorded yet."
+msgstr "هیچ تراکنشی ثبت نشده است."
+
+msgid "No vehicle recorded;"
+msgstr "وسیله‌ای ثبت نشده؛"
+
+msgid "No vehicle recorded; create a vehicle first to record car expenses."
+msgstr "وسیله‌ای ثبت نشده؛ برای هزینهٔ خودرو ابتدا یک وسیله (خودرو) بسازید."
+
+msgid "Note"
+msgstr "یادداشت"
+
+msgid "OCR"
+msgstr "OCR"
+
+msgid "Odometer"
+msgstr "کارکرد"
+
+msgid "Odometer (km)"
+msgstr "کارکرد (کیلومتر)"
+
+msgid "Offline"
+msgstr "آفلاین"
+
+msgid "Oil"
+msgstr "روغن"
+
+msgid "On date ... at time ... category ... description ... quantity ... unit price ... note ..."
+msgstr "در تاریخ ..... ساعت .... دسته .... شرح سند .... تعداد .... قیمت واحد ... یادداشت ..."
+
+msgid "Open clock dial"
+msgstr "بازکردن ساعت گردان"
+
+msgid "Or open chrome://settings/content/microphone, turn on “Sites can ask to use your microphone”, and move this site from “Not allowed” to “Allowed”."
+msgstr "یا نشانی chrome://settings/content/microphone را باز کنید، گزینهٔ «سایت‌ها می‌توانند برای استفاده از میکروفون درخواست کنند» را روشن کنید و نشانی این سایت را از فهرست «مجاز نیست» به فهرست «مجاز» منتقل کنید."
+
+msgid "Other"
+msgstr "متفرقه"
+
+msgid "Persian"
+msgstr "فارسی"
+
+msgid "Plate"
+msgstr "پلاک"
+
+msgid "Plate number"
+msgstr "شماره پلاک"
+
+msgid "Previous month"
+msgstr "ماه قبل"
+
+msgid "pytesseract/Pillow are not installed; enter the invoice manually."
+msgstr "pytesseract/Pillow نصب نیست؛ فاکتور را دستی وارد کنید."
+
+msgid "Qty"
+msgstr "تعداد"
+
+msgid "Raw OCR text"
+msgstr "متن خام OCR"
+
+msgid "Reading the image failed; enter the invoice manually."
+msgstr "خواندن تصویر ناموفق بود؛ فاکتور را دستی وارد کنید."
+
+msgid "Recent transactions"
+msgstr "آخرین تراکنش‌ها"
+
+msgid "Recognized"
+msgstr "شناسایی‌شده"
+
+msgid "Recorded expenses"
+msgstr "هزینه‌های ثبت‌شده"
+
+msgid "reminders"
+msgstr "یادآور"
+
+msgid "Reminders / Maintenance"
+msgstr "یادآورها / نگهداری"
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Repair"
+msgstr "تعمیر"
+
+msgid "Review"
+msgstr "بررسی"
+
+msgid "Save"
+msgstr "ذخیره"
+
+msgid "Save income"
+msgstr "ذخیرهٔ درآمد"
+
+msgid "Save switches"
+msgstr "ذخیرهٔ سوییچ‌ها"
+
+msgid "Second must be between 0 and 59."
+msgstr "ثانیه باید بین ۰ تا ۵۹ باشد."
+
+msgid "Selected period"
+msgstr "بازهٔ انتخابی"
+
+msgid "Send the invoice image; if Tesseract is installed, date/time and lines are recognized. Otherwise the image stays ready for manual entry."
+msgstr "تصویر فاکتور را بفرستید؛ اگر Tesseract نصب باشد، تاریخ/ساعت و ردیف‌ها شناسایی می‌شود. وگرنه همان تصویر برای ثبت دستی آماده می‌ماند."
+
+msgid "Service"
+msgstr "سرویس"
+
+msgid "set automatically next time"
+msgstr "تنظیم خودکار بعدی"
+
+msgid "Set due"
+msgstr "تعیین موعد"
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Show on dashboard"
+msgstr "نمایش در داشبورد"
+
+msgid "Source"
+msgstr "منبع"
+
+msgid "Start listening"
+msgstr "شروع ضبط"
+
+msgid "Status"
+msgstr "وضعیت"
+
+msgid "Status:"
+msgstr "وضعیت:"
+
+msgid "Stop listening"
+msgstr "توقف ضبط"
+
+msgid "Switch language"
+msgstr "تغییر زبان"
+
+msgid "Switch to dark mode"
+msgstr "تغییر به حالت تاریک"
+
+msgid "Switch to light mode"
+msgstr "تغییر به حالت روشن"
+
+msgid "The category must be selected from the category list."
+msgstr "دسته باید از لیست دسته انتخاب شود."
+
+msgid "The entered date is invalid."
+msgstr "تاریخ واردشده نامعتبر است."
+
+msgid "The entered Gregorian date is invalid."
+msgstr "تاریخ میلادی واردشده نامعتبر است."
+
+msgid "The entered time is invalid. Example: 14:30"
+msgstr "ساعت واردشده نامعتبر است. مثال: ۱۴:۳۰"
+
+msgid "The OCR engine (Tesseract) is not installed. To recognize automatically, install the system package:\nsudo apt install tesseract-ocr tesseract-ocr-fas\nFor now you can enter the invoice manually."
+msgstr "موتور OCR (Tesseract) نصب نیست. برای شناسایی خودکار، بستهٔ سیستمی را نصب کنید:\nsudo apt install tesseract-ocr tesseract-ocr-fas\nفعلاً می‌توانید فاکتور را دستی وارد کنید."
+
+msgid "The sentence you read (or type) appears here..."
+msgstr "جمله‌ای که می‌خوانید (یا تایپ می‌کنید) اینجا ظاهر می‌شود..."
+
+msgid "The spoken values were placed into the fields. Save now?"
+msgstr "موارد گفته‌شده درون فیلدها قرار گرفت. ذخیره شود؟"
+
+msgid "This category already exists."
+msgstr "این دسته از قبل وجود دارد."
+
+msgid "This name is used by another category."
+msgstr "این نام برای دستهٔ دیگری استفاده شده است."
+
+msgid "This name is used by another type."
+msgstr "این نام برای نوع دیگری استفاده شده است."
+
+msgid "This page is not available in offline mode."
+msgstr "صفحه در حالت آفلاین در دسترس نیست."
+
+msgid "This page was opened over http:// — the microphone only works on https:// or localhost. Please open the site with an https:// address (or through localhost)."
+msgstr "این صفحه با http:// باز شده است؛ میکروفون فقط در https:// یا localhost کار می‌کند. لطفاً سایت را با نشانی https:// یا از طریق localhost باز کنید."
+
+msgid "This type already exists."
+msgstr "این نوع از قبل وجود دارد."
+
+msgid "This type is used in maintenance schedules; delete those schedules first."
+msgstr "این نوع در برنامه‌های نگهداری استفاده شده است؛ ابتدا آن برنامه‌ها را حذف کنید."
+
+msgid "Time"
+msgstr "ساعت"
+
+msgid "Timing belt"
+msgstr "تسمه تایم"
+
+msgid "Tires"
+msgstr "لاستیک"
+
+msgid "Today"
+msgstr "امروز"
+
+msgid "Today:"
+msgstr "امروز:"
+
+msgid "Today: %(period)s"
+msgstr "امروز: %(period)s"
+
+msgid "Toman"
+msgstr "تومان"
+
+msgid "Total"
+msgstr "جمع"
+
+msgid "Total (optional)"
+msgstr "جمع (اختیاری)"
+
+msgid "Total expenses this month"
+msgstr "جمع کل این ماه"
+
+msgid "Total per vehicle"
+msgstr "جمع هزینه به تفکیک وسیله"
+
+msgid "Total:"
+msgstr "جمع:"
+
+msgid "Try again"
+msgstr "تلاش دوباره"
+
+msgid "Type"
+msgstr "نوع"
+
+msgid "Type \"%(name)s\" added."
+msgstr "نوع «%(name)s» افزوده شد."
+
+msgid "Type \"%(name)s\" deleted."
+msgstr "نوع «%(name)s» حذف شد."
+
+msgid "Type name"
+msgstr "نام نوع"
+
+msgid "Type name (e.g. oil change)"
+msgstr "نام نوع (مثلاً: تعویض روغن)"
+
+msgid "Type not found."
+msgstr "نوع یافت نشد."
+
+msgid "Type saved."
+msgstr "نوع ذخیره شد."
+
+msgid "Unit price"
+msgstr "قیمت واحد"
+
+msgid "Upload and process"
+msgstr "بارگذاری و پردازش"
+
+msgid "Upload invoice"
+msgstr "آپلود فاکتور"
+
+msgid "Upload time"
+msgstr "زمان بارگذاری"
+
+msgid "Uploaded"
+msgstr "بارگذاری"
+
+msgid "Vehicle"
+msgstr "خودرو"
+
+msgid "Vehicle '%(name)s' and all related expenses were deleted."
+msgstr "خودرو «%(name)s» و همهٔ هزینه‌های مرتبط حذف شد."
+
+msgid "Vehicle '%(name)s' saved."
+msgstr "وسیلهٔ «%(name)s» ذخیره شد."
+
+msgid "Vehicle name"
+msgstr "نام خودرو"
+
+msgid "Vehicle updated."
+msgstr "خودرو به‌روز شد."
+
+msgid "Vehicles"
+msgstr "وسایل نقلیه"
+
+msgid "Vehicles (managed from Vehicles admin)"
+msgstr "وسایل نقلیه (بازآرایی از مدیریت وسایل)"
+
+msgid "View image"
+msgstr "مشاهدهٔ تصویر"
+
+msgid "Voice input"
+msgstr "ورود صوتی"
+
+msgid "Would you like to enter the field values with your voice?"
+msgstr "آیا تمایل دارید با صدا مقادیر ورودی فیلدها را وارد کنید؟"
+
+msgid "Year must be between %(min)s and %(max)s."
+msgstr "سال باید بین %(min)s و %(max)s باشد."
+
+msgid "Your browser does not support voice input; you can type the sentence below and press Fill fields."
+msgstr "مرورگر شما از ورود صوتی پشتیبانی نمی‌کند؛ می‌توانید جمله را تایپ و دکمهٔ «پرکردن فیلدها از متن» را بزنید."

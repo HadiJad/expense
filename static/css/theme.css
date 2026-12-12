@@ -1,0 +1,142 @@
+/* ============================================================
+   theme.css — پوستهٔ روشن/تاریک (CSS Variables)
+   بارگذاری بعد از styles.css؛ رنگ‌ها فقط از این‌جا خوانده می‌شوند.
+   استراتژی: تغییر data-theme روی <html> توسط static/js/theme.js
+   ============================================================ */
+
+/* ---------- پالت روشن (پیش‌فرض) ---------- */
+:root {
+  color-scheme: light;
+
+  --bg: #f2f4f9;
+  --ink: #171c28;
+  --card: #ffffff;
+  --muted: #65708d;
+  --line: #e2e6f0;
+  --brand: #4338ca;        /* پس‌زمینهٔ دکمه‌ها/نوار */
+  --brand-text: #4338ca;   /* برند به‌عنوان رنگ متن */
+  --brand-ink: #eef0ff;    /* متن روی پس‌زمینهٔ برند */
+  --red: #e5484d;
+  --yellow: #d9a836;
+  --green: #2c9a56;
+  --danger-solid: #e5484d; /* دکمهٔ خطر — متن سفید */
+
+  --field: #fbfcfe;        /* پس‌زمینهٔ input/select/textarea */
+  --success-bg: #d9f0e3;
+  --danger-bg: #fadadd;
+  --warning-bg: #f6ecd2;
+  --info-bg: #dce3ff;
+  --shadow: 0 2px 8px rgba(0, 0, 0, .05);
+}
+
+/* ---------- پالت تاریک ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #12141c;
+  --ink: #e8eaf2;
+  --card: #1b1e2b;
+  --muted: #9aa3bd;
+  --line: #2b3044;
+  --brand: #4f46e5;        /* کنتراست متن سفید: 6.3:1 (WCAG AA) */
+  --brand-text: #aab4ff;   /* برند به‌عنوان متن روی سطوح تاریک */
+  --brand-ink: #eef0ff;
+  --red: #ff8a8f;
+  --yellow: #ecc76a;
+  --green: #6ee7a0;
+  --danger-solid: #e5484d;
+
+  --field: #141726;
+  --success-bg: #14301f;
+  --danger-bg: #3a1518;
+  --warning-bg: #332a12;
+  --info-bg: #1b2350;
+  --shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+
+/* پشتیبانی از preferans سیستم وقتی هنوز data-theme ست نشده (بدون JS) */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #12141c;
+    --ink: #e8eaf2;
+    --card: #1b1e2b;
+    --muted: #9aa3bd;
+    --line: #2b3044;
+    --brand: #4f46e5;
+    --brand-text: #aab4ff;
+    --brand-ink: #eef0ff;
+    --red: #ff8a8f;
+    --yellow: #ecc76a;
+    --green: #6ee7a0;
+    --field: #141726;
+    --success-bg: #14301f;
+    --danger-bg: #3a1518;
+    --warning-bg: #332a12;
+    --info-bg: #1b2350;
+    --shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  }
+}
+
+/* ---------- انتقال نرم فقط هنگام سوییچ (بدون FOUC/بدون لگ در لود اول) ---------- */
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition: background-color .25s ease, color .25s ease,
+              border-color .25s ease, fill .25s ease,
+              box-shadow .25s ease !important;
+}
+
+/* ---------- اصلاح رنگ عناصر موجود برای هر دو پوسته ---------- */
+input, select, textarea { background: var(--field); color: var(--ink); }
+.btn.ghost { color: var(--brand-text); }
+.btn.danger { background: var(--danger-solid); color: #fff; }
+a { color: var(--brand-text); }
+.alert.success { background: var(--success-bg); color: var(--green); }
+.alert.error, .alert.warning { background: var(--danger-bg); color: var(--red); }
+.alert.info { background: var(--info-bg); color: var(--brand-text); }
+.card, .stat, .reminder { box-shadow: var(--shadow); }
+th { color: var(--muted); }
+td { color: var(--ink); }
+
+/* چینش چپ‌به‌راست حالت انگلیسی */
+html[dir="ltr"] th { text-align: left; }
+html[dir="ltr"] .form-control[dir="ltr"],
+html[dir="ltr"] input[dir="ltr"] { text-align: left; }
+
+/* فوکوس کیبورد واضح در هر دو پوسته */
+:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; }
+.appbar :focus-visible { outline-color: #fff; }
+
+/* ---------- دکمه‌های نوار بالا (زبان + تم + خروج/ورود) ---------- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, .26); }
+.icon-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+/* toggle زبان — کنار toggle تم (بروزرسانی ۲) */
+.lang-btn .lang-code { font-weight: 800; letter-spacing: .5px; }
+
+/* آیکون دکمهٔ تم = پوسته‌ای که با کلیک «به آن» می‌رویم */
+.icon-theme .icon-sun { display: none; }
+html[data-theme="dark"] .icon-theme .icon-sun { display: block; }
+html[data-theme="dark"] .icon-theme .icon-moon { display: none; }
+
+.logout-form { margin: 0; display: inline-flex; }

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load i18n jalali_extras %}
+{% block title %}{% translate "Dashboard" %}{% endblock %}
+{% block content %}
+{% translate "Dashboard" as dash_title %}
+<div class="row" style="justify-content: space-between; margin-bottom: 14px">
+  <h1 style="margin: 0">{{ dash_title }}</h1>
+  <small class="muted">{% translate "Today:" %} {{ today_jalali }}</small>
+</div>
+
+<div class="grid" style="margin-bottom:16px">
+  <div class="stat"><div class="lbl">{% translate "General expenses this month" %}</div><div class="num neg">{{ month_general|money }}</div></div>
+  <div class="stat"><div class="lbl">{% translate "Car expenses this month" %}</div><div class="num neg">{{ month_car|money }}</div></div>
+  <div class="stat"><div class="lbl">{% translate "Income this month" %}</div><div class="num pos">{{ month_income|money }}</div></div>
+  <div class="stat"><div class="lbl">{% translate "Total expenses this month" %}</div><div class="num neg">{{ month_total|money }}</div></div>
+  <div class="stat"><div class="lbl">{% translate "Balance (income − expenses)" %}</div><div class="num {% if balance >= 0 %}pos{% else %}neg{% endif %}">{{ balance|money }}</div></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: 8px">
+    <h2 style="margin:0">{% translate "Expenses vs income" %}</h2>
+    <div class="row chart-nav">
+      <a class="btn sm ghost" href="{% url 'dashboard' %}?y={{ prev_y }}&m={{ prev_m }}" aria-label="{% translate 'Previous month' %}">‹</a>
+      <strong id="chart-period">{{ chart_period }}</strong>
+      {% if not is_current %}
+      <a class="btn sm ghost" href="{% url 'dashboard' %}?y={{ next_y }}&m={{ next_m }}" aria-label="{% translate 'Next month' %}">›</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="legend">
+    <span class="lg-item"><span class="dot exp"></span>{% translate "Expenses" %}</span>
+    <span class="lg-item"><span class="dot inc"></span>{% translate "Income" %}</span>
+  </div>
+  {{ chart|json_script:"chart-data" }}
+  <div id="chart-wrap" class="chart-wrap" dir="ltr">
+    <svg id="chart-svg" viewBox="0 0 960 300" preserveAspectRatio="none" role="img" aria-label="{% translate 'Expenses vs income chart' %}"></svg>
+  </div>
+  <div id="chart-empty" class="muted" hidden>{% translate "No expenses or income recorded in this month." %}</div>
+</div>
+
+<h2>{% translate "Reminders / Maintenance" %}</h2>
+<div class="grid">
+  {% for c in cards %}
+  <div class="reminder {{ c.cls }}">
+    <span class="days"><strong>{{ c.days|fa }}</strong> {% translate "days" %}</span>
+    <span class="badge">{{ c.text }}</span>
+    <span class="d1">{{ c.type_name }} — {{ c.vehicle_name }}</span>
+    <span class="d2">{% translate "Due:" %} {{ c.next_due|jdate_num }}</span>
+    <span class="d2">{% translate "Last:" %} {% if c.last_done %}{{ c.last_done|jdate_num }}{% else %}—{% endif %}</span>
+    <span class="d2">{% translate "Interval: every" %} {{ c.interval|fa }} {% translate "days" %}</span>
+    <div class="row">
+      <form method="post" action="{% url 'schedule_update' c.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="done">
+        <input type="hidden" name="next" value="{% url 'dashboard' %}">
+        <button type="submit" class="btn sm">{% translate "Mark done" %}</button>
+      </form>
+      <form method="post" action="{% url 'schedule_update' c.id %}" class="row" style="flex:1">
+        {% csrf_token %}
+        <input type="text" name="next_due" class="form-control jalali-input" data-jalali-datepicker="1" data-date-only="1" autocomplete="off" dir="ltr" inputmode="numeric" placeholder="۱۴۰۴/۰۵/۱۲" style="max-width:150px">
+        <input type="hidden" name="next" value="{% url 'dashboard' %}">
+        <button type="submit" class="btn sm ghost">{% translate "Set due" %}</button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <div class="card muted">{% translate "No active reminders. Create maintenance types in Settings." %}</div>
+  {% endfor %}
+</div>
+
+<div class="row" style="justify-content: space-between; margin-top: 18px; flex-wrap: wrap; gap: 10px">
+  <h2 style="margin:0">{% translate "Recent transactions" %}</h2>
+</div>
+<div class="card">
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Time" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+      <tbody>
+        {% for row in recent %}
+        <tr>
+          <td>{{ row.date|jdate_num }}</td>
+          <td>{% if row.time %}{{ row.time|jtime }}{% endif %}</td>
+          <td><span class="badge {% if row.income %}b-income{% else %}b-expense{% endif %}">{{ row.kind }}</span></td>
+          <td>{{ row.title }}</td>
+          <td class="price {% if row.income %}pos{% else %}neg{% endif %}">{% if row.income %}+{% endif %}{{ row.amount|money }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="muted">{% translate "No transaction recorded yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns: minmax(300px, 1fr); margin-top: 16px">
+  <div class="card">
+    <h3 style="margin-top:0">{% translate "Add income" %}</h3>
+    <form method="post" action="{% url 'income_add' %}" class="fbar">
+      {% csrf_token %}
+      {{ income_form.as_p }}
+      <button type="submit" class="btn">{% translate "Save income" %}</button>
+    </form>
+    {% if incomes %}
+    <div class="table-scroll" style="margin-top: 12px">
+      <table>
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Source" %}</th><th>{% translate "Amount" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for i in incomes %}
+          <tr>
+            <td>{{ i.date|jdate_num }}</td>
+            <td>{{ i.title }}</td>
+            <td class="price pos">{{ i.amount|money }}</td>
+            <td>
+              <form method="post" action="{% url 'income_delete' i.pk %}">
+                {% csrf_token %}<button type="submit" class="btn sm danger">{% translate "Delete" %}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row" style="margin-top:14px">
+  <a href="{% url 'expense_create' %}" class="btn">+ {% translate "General expense" %}</a>
+  <a href="{% url 'car_create' %}" class="btn">+ {% translate "Car expense" %}</a>
+  <a href="{% url 'invoice_upload' %}" class="btn ghost">{% translate "Invoice OCR" %}</a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/dashboard_chart.js?v={{ APP_VERSION }}" defer></script>
+{% endblock %}

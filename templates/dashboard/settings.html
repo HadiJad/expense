@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Settings" %}{% endblock %}
+{% block content %}
+{% translate "Settings" as settings_title %}
+<h1>{{ settings_title }}</h1>
+
+<div class="card" style="margin-bottom:16px">
+  <h2>{% translate "Dashboard visibility switches for maintenance" %}</h2>
+  <form method="post" action="{% url 'settings' %}">
+    {% csrf_token %}
+    <input type="hidden" name="section" value="toggles">
+    <table>
+      <thead><tr><th>{% translate "Maintenance type" %}</th><th>{% translate "Show on dashboard" %}</th></tr></thead>
+      <tbody>
+        {% for row in type_rows %}
+        <tr>
+          <td>{{ row.obj.name }}</td>
+          <td>
+            {% if row.setting %}
+              <input type="hidden" name="enabled_{{ row.setting.pk }}" value="off" style="display:none">
+              <input type="checkbox" name="enabled_{{ row.setting.pk }}" {% if row.enabled %}checked{% endif %}>
+            {% else %}
+              <span class="muted">({% translate "set automatically next time" %})</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="margin-top: 10px"><button type="submit" class="btn">{% translate "Save switches" %}</button></div>
+  </form>
+</div>
+
+<div class="grid" style="grid-template-columns: minmax(320px, 1fr); gap: 16px">
+  <div class="card">
+    <h2>{% translate "General expense categories" %}</h2>
+    {% for c in category_list %}
+    <form method="post" action="{% url 'settings' %}" class="row" style="margin-bottom:6px; gap:6px">
+      {% csrf_token %}
+      <input type="hidden" name="section" value="category">
+      <input type="hidden" name="pk" value="{{ c.pk }}">
+      <input type="text" name="name" value="{{ c.name }}" style="flex:1">
+      <button type="submit" name="action" value="save" class="btn sm">{% translate "Save" %}</button>
+      <button type="submit" name="action" value="delete" class="btn sm danger">{% translate "Delete" %}</button>
+    </form>
+    {% empty %}
+    <p class="muted">{% translate "No category; add one." %}</p>
+    {% endfor %}
+    <form method="post" action="{% url 'settings' %}" class="fbar" style="margin-top:12px">
+      {% csrf_token %}
+      <input type="hidden" name="section" value="category">
+      <input type="text" name="name" placeholder="{% translate 'New category name' %}">
+      <button type="submit" name="action" value="add" class="btn">{% translate "Add" %}</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>{% translate "Maintenance types (car)" %}</h2>
+    {% for row in type_rows %}
+    <form method="post" action="{% url 'settings' %}" class="fbar" style="margin-bottom:6px">
+      {% csrf_token %}
+      <input type="hidden" name="section" value="type">
+      <input type="hidden" name="pk" value="{{ row.obj.pk }}">
+      <input type="text" name="name" value="{{ row.obj.name }}" style="flex:1">
+      <input type="text" name="interval" value="{{ row.obj.default_interval_days }}" style="max-width:110px" placeholder="{% translate 'Interval (days)' %}">
+      <button type="submit" name="action" value="save" class="btn sm">{% translate "Save" %}</button>
+      <button type="submit" name="action" value="delete" class="btn sm danger">{% translate "Delete" %}</button>
+    </form>
+    {% endfor %}
+    <form method="post" action="{% url 'settings' %}" class="fbar" style="margin-top:12px">
+      {% csrf_token %}
+      <input type="hidden" name="section" value="type">
+      <input type="text" name="name" placeholder="{% translate 'Type name (e.g. oil change)' %}">
+      <input type="text" name="interval" placeholder="{% translate 'Interval (days)' %}" style="max-width:130px">
+      <button type="submit" name="action" value="add" class="btn">{% translate "Add" %}</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>{% translate "Vehicles (managed from Vehicles admin)" %}</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Plate" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for v in vehicles %}
+          <tr>
+            <td>{{ v.name }}</td>
+            <td><span class="badge">{{ v.plate }}</span></td>
+            <td><a class="btn sm ghost" href="{% url 'vehicle_edit' v.pk %}">{% translate "Edit" %}</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="muted">{% translate "No vehicle recorded;" %} <a href="{% url 'vehicle_create' %}">{% translate "create a vehicle" %}</a>.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

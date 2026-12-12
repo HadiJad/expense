@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 480px">
+  <h2>{{ title }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="row" style="margin-top: 12px">
+      <button type="submit" class="btn">{% translate "Save" %}</button>
+      <a href="{% url 'vehicle_list' %}" class="btn ghost">{% translate "Back" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
