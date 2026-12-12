@@ -57,7 +57,7 @@ TASK.md و AGENTS.md را کامل بخوان. TASK.md تنها منبع حقی�
 | نام سرویس systemd | `expense.service` |
 | مخزن GitHub | `HadiJad/expense` |
 | شاخهٔ اصلی | `main` |
-| visibility مخزن | `private` به‌صورت پیش‌فرض؛ قابل تغییر با `REPO_VISIBILITY` |
+| visibility مخزن | `public` (برای `git clone` بدون احراز هویت) |
 | یوزر ادمین | `admin` |
 | پسورد ادمین | `admin+123456` (دقیقاً همین) |
 | منطقهٔ زمانی سایت | `Asia/Tehran` |
@@ -353,7 +353,7 @@ TASK.md و AGENTS.md را کامل بخوان. TASK.md تنها منبع حقی�
 - commitهای فازی با Conventional Commits؛ در پایان tag `v1.0.0`.
 - `scripts/publish_github.sh`:
   - `gh auth status` را چک کند،
-  - اگر repo نیست: `gh repo create HadiJad/expense --private --source=. --remote=origin --push` (visibility از env)،
+  - اگر repo نیست: `gh repo create HadiJad/expense --public --source=. --remote=origin --push` (visibility از env)،
   - اگر هست: remote را تنظیم و `git push -u origin main` (بدون force)،
   - tag را push کند.
 - اگر `gh` نصب/احراز نشده بود: **توقف + گزارش دقیق**، نه push به حساب دیگر.
