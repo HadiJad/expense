@@ -139,6 +139,10 @@ Logs: `logs/install.log`, `logs/access.log`, `logs/error.log`.
 
 ### Offline installation
 
+The repository contains a complete wheel set for **CPython 3.14 on x86_64
+Linux** (`wheels/README.md` lists every package). For any other Python
+version, OS or CPU architecture, rebuild the set first.
+
 On a machine with internet, download wheels for the target machine:
 
 ```bash
