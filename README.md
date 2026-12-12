@@ -73,7 +73,7 @@ python manage.py runserver 0.0.0.0:8002   # ورود: admin / admin+123456
 - `templates/` — قالب‌های دو-زبانه (fa/en) با {% translate %}
 - `static/` — CSS، JS (تقویم شمسی، ساعت گردان، نمودار، ورود صوتی، ساعت هدر)، `manifest.json`، `service_worker.js` و آیکون‌ها
 - `locale/fa/LC_MESSAGES/` — ترجمهٔ فارسی (django.po/mo) — بازتولید با `python3 scripts/build_translations.py`
-- `scripts/seed_demo.py` — دادهٔ نمونه (ادمین `admin/admin+123456`، دسته‌ها، انواع نگهداری، وسایل و هزینه‌ها)
+- `scripts/seed_demo.py` — دادهٔ نمونه (ادمین `admin` / `admin+123456`، دسته‌ها، انواع نگهداری، وسایل و هزینه‌ها)
 
 ## راه‌اندازی
 ```bash

@@ -149,6 +149,11 @@ ENV_CREATED=0
 if [ -f "$ENV_FILE" ]; then
     log_info "Using existing .env file."
     load_env
+    if [ "${DEBUG:-0}" != "0" ]; then
+        log_warn "DEBUG is not 0; forcing DEBUG=0 in .env for production."
+        sed -i 's/^DEBUG=.*/DEBUG=0/' "$ENV_FILE"
+        load_env
+    fi
     if [ -n "$PORT_FLAG" ] && [ "$PORT" != "$PORT_FLAG" ]; then
         log_warn "Existing .env keeps PORT=$PORT; edit it to change the port."
         PORT="$PORT"

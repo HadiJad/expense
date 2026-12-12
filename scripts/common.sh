@@ -79,7 +79,7 @@ install_requirements() {
     fi
 
     # Best effort: refresh pip from local wheels, then online.
-    "$VENV_PY" -m pip install --upgrade pip "${find_links[@]+"${find_links[@]}"}" >/dev/null 2>&1 \
+    "$VENV_PY" -m pip install --upgrade pip --no-index "${find_links[@]+"${find_links[@]}"}" >/dev/null 2>&1 \
         || "$VENV_PY" -m pip install --upgrade pip >/dev/null 2>&1 \
         || true
 
