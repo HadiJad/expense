@@ -106,8 +106,10 @@ python manage.py shell
 ## 4. Production install (one command)
 
 ```bash
-git clone https://github.com/HadiJad/expense.git
-cd expense
+# Prefer a location the service user can read, for example /opt/expense.
+sudo mkdir -p /opt && sudo chown "$USER" /opt
+git clone https://github.com/HadiJad/expense.git /opt/expense
+cd /opt/expense
 sudo ./install.sh
 ```
 

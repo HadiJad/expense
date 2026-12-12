@@ -99,6 +99,12 @@ log_info "Project directory: $APP_DIR"
 log_info "Service name: $SERVICE_NAME"
 log_info "Port: $PORT"
 log_info "Run as user: $APP_USER"
+case "$APP_DIR" in
+    /root/*)
+        log_warn "The project is under /root; the service user may not be able to read it."
+        log_warn "Prefer a location such as /opt/expense."
+        ;;
+esac
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then

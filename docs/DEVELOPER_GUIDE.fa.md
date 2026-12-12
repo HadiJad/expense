@@ -98,8 +98,10 @@ python manage.py shell
 ## ۴) نصب پروداکشن (یک دستور)
 
 ```bash
-git clone https://github.com/HadiJad/expense.git
-cd expense
+# مسیری را انتخاب کنید که کاربر سرویس به آن دسترسی دارد، مثلا /opt/expense.
+sudo mkdir -p /opt && sudo chown "$USER" /opt
+git clone https://github.com/HadiJad/expense.git /opt/expense
+cd /opt/expense
 sudo ./install.sh
 ```
 
