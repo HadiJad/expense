@@ -130,6 +130,28 @@ login POST (admin)                       302
   فرم GET با «فیلتر» و «پاک‌کردن فیلترها»؛ حفظ بازه/دسته/ماه در URL.
 - تقویم فارسی جلالی با هفتهٔ شنبه‌محور؛ فرم‌ها/فیلترهای انگلیسی با تقویم میلادی و `type=date`.
 
+### فاز ۱۰ — چیدمان پهن (استفاده از فضای نمایشگر بزرگ)
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 32 tests in 9.617s
+OK
+
+$ .venv/bin/python manage.py collectstatic --noinput
+staticfiles updated; 143 post-processed.
+
+$ bash scripts/check_offline_assets.sh
+[OK]   No external asset references found.
+```
+
+- `--page-max` مشترک برای نوار بالا، پیام‌ها و `.container` با عرض ۱۷۶۰px و padding واکنش‌گرا.
+- فرم‌های هزینه/خودرو در دسکتاپ دوستونه (`.form-grid`)، در موبایل تک‌ستونه.
+- کارت‌های تنظیمات در نمایشگر بزرگ سه‌ستونه؛ کارت‌های یادآور حداقل ۲۵۰px.
+- نمودار داشبورد واکنش‌گرا شد (`viewBox` هم‌عرض کارت) تا متن محورها در عرض زیاد کشیده نشود.
+- نسخهٔ asset به `1.2.3` و کش سرویس‌ورکر به `v13` ارتقا یافت؛ فایل‌های فیلتر جدول به precache اضافه شدند.
+
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
 - فقط نکتهٔ محیطی: PyPI در این محیط در دسترس نبود؛ بستهٔ wheel از کش/پروژه‌های محلی تکمیل شد.

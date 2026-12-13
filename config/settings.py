@@ -147,7 +147,7 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
 # Cache-busting for ?v= links in templates.
-APP_VERSION = os.environ.get("APP_VERSION", "1.2.2")
+APP_VERSION = os.environ.get("APP_VERSION", "1.2.3")
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

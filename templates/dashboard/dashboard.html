@@ -50,7 +50,7 @@
 </div>
 
 <h2>{% translate "Reminders / Maintenance" %}</h2>
-<div class="grid">
+<div class="grid reminders-grid">
   {% for c in cards %}
   <div class="reminder {{ c.cls }}">
     <span class="days"><strong>{{ c.days|fa }}</strong> {% translate "days" %}</span>

@@ -5,7 +5,7 @@
 {% translate "Invoice review" as review_title %}
 <h1>{{ review_title }}</h1>
 
-<div class="card" style="max-width: 720px">
+<div class="card" style="max-width: 1160px; margin-inline: auto">
   <div class="row" style="justify-content: space-between">
     <span class="muted">{% translate "Status:" %} {{ invoice.get_status_display }}</span>
     {% if invoice.image %}<a class="btn ghost sm" href="{{ invoice.image.url }}" target="_blank">{% translate "View image" %}</a>{% endif %}

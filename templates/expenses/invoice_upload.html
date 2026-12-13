@@ -4,7 +4,7 @@
 {% block content %}
 {% translate "From" as from_label %}
 {% translate "To" as to_label %}
-<div class="card" style="max-width: 560px">
+<div class="card" style="max-width: 820px; margin-inline: auto">
   <h2>{% translate "Invoice upload (offline OCR)" %}</h2>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}

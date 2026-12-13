@@ -2,57 +2,59 @@
 {% load i18n %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="card" style="max-width: 560px">
+<div class="card" style="max-width: 1020px; margin-inline: auto">
   <h2>{{ title }}</h2>
   <form method="post" id="expense-form" novalidate>
     {% csrf_token %}
 
-    <div class="field">
-      <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
-      {{ form.date }}
-      {{ form.date.errors }}
-    </div>
-
-    <div class="field field-time">
-      <label for="{{ form.time.id_for_label }}">{{ form.time.label }}</label>
-      <div class="time-field-wrap">
-        {{ form.time }}
-        <button type="button" class="clock-open-btn" data-clock-open="{{ form.time.id_for_label }}" aria-label="{% translate 'Open clock dial' %}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        </button>
-      </div>
-      {{ form.time.errors }}
-    </div>
-
-    <div class="field">
-      <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
-      {{ form.category }}
-      {{ form.category.errors }}
-    </div>
-
-    <div class="field">
-      <label for="{{ form.item_name.id_for_label }}">{{ form.item_name.label }}</label>
-      {{ form.item_name }}
-      {{ form.item_name.errors }}
-    </div>
-
-    <div class="field-row">
+    <div class="form-grid">
       <div class="field">
-        <label for="{{ form.qty.id_for_label }}">{{ form.qty.label }}</label>
-        {{ form.qty }}
-        {{ form.qty.errors }}
+        <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+        {{ form.date }}
+        {{ form.date.errors }}
       </div>
-      <div class="field">
-        <label for="{{ form.unit_price.id_for_label }}">{{ form.unit_price.label }}</label>
-        {{ form.unit_price }}
-        {{ form.unit_price.errors }}
-      </div>
-    </div>
 
-    <div class="field">
-      <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
-      {{ form.note }}
-      {{ form.note.errors }}
+      <div class="field field-time">
+        <label for="{{ form.time.id_for_label }}">{{ form.time.label }}</label>
+        <div class="time-field-wrap">
+          {{ form.time }}
+          <button type="button" class="clock-open-btn" data-clock-open="{{ form.time.id_for_label }}" aria-label="{% translate 'Open clock dial' %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </button>
+        </div>
+        {{ form.time.errors }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+        {{ form.category }}
+        {{ form.category.errors }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.item_name.id_for_label }}">{{ form.item_name.label }}</label>
+        {{ form.item_name }}
+        {{ form.item_name.errors }}
+      </div>
+
+      <div class="field-row span-2">
+        <div class="field">
+          <label for="{{ form.qty.id_for_label }}">{{ form.qty.label }}</label>
+          {{ form.qty }}
+          {{ form.qty.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.unit_price.id_for_label }}">{{ form.unit_price.label }}</label>
+          {{ form.unit_price }}
+          {{ form.unit_price.errors }}
+        </div>
+      </div>
+
+      <div class="field span-2">
+        <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+        {{ form.note }}
+        {{ form.note.errors }}
+      </div>
     </div>
 
     {# ---------- ورود صوتی (بروزرسانی ۶) ---------- #}

@@ -38,7 +38,7 @@
   </form>
 </div>
 
-<div class="grid" style="grid-template-columns: minmax(320px, 1fr); gap: 16px">
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
   <div class="card">
     <h2>{% translate "General expense categories" %}</h2>
     {% for c in category_list %}
