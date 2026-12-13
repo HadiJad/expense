@@ -43,10 +43,13 @@
 
     var btn = document.getElementById("theme-toggle");
     if (btn) {
-      btn.setAttribute("aria-label",
-        theme === "dark"
-          ? (isFa() ? "تغییر به حالت روشن" : "Switch to light mode")
-          : (isFa() ? "تغییر به حالت تاریک" : "Switch to dark mode"));
+      var label = theme === "dark"
+        ? (btn.getAttribute("data-label-light") ||
+           (isFa() ? "تغییر به حالت روشن" : "Switch to light mode"))
+        : (btn.getAttribute("data-label-dark") ||
+           (isFa() ? "تغییر به حالت تاریک" : "Switch to dark mode"));
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
     }
   }
 

@@ -788,3 +788,52 @@ msgstr "هنوز درآمدی ثبت نشده است."
 
 msgid "No invoice awaiting confirmation."
 msgstr "فاکتور در انتظار تأیید نیست."
+
+# ---------- صفحهٔ ورود (بروزرسانی ۱۲) ----------
+msgid "Change language"
+msgstr "تغییر زبان"
+
+msgid "Username"
+msgstr "نام کاربری"
+
+msgid "Password"
+msgstr "گذرواژه"
+
+msgid "Enter your username"
+msgstr "نام کاربری خود را وارد کنید"
+
+msgid "Enter your password"
+msgstr "گذرواژهٔ خود را وارد کنید"
+
+msgid "Show password"
+msgstr "نمایش گذرواژه"
+
+msgid "Hide password"
+msgstr "پنهان‌کردن گذرواژه"
+
+msgid "Caps Lock is on."
+msgstr "کلید Caps Lock روشن است."
+
+msgid "Username or password is incorrect."
+msgstr "نام کاربری یا گذرواژه نادرست است."
+
+msgid "This account is disabled. Contact the administrator."
+msgstr "این حساب غیرفعال است؛ با مدیر سامانه تماس بگیرید."
+
+msgid "Welcome back"
+msgstr "خوش آمدید"
+
+msgid "Sign in to record your expenses and incomes."
+msgstr "برای ثبت هزینه‌ها و درآمدها وارد شوید."
+
+msgid "Sign in"
+msgstr "ورود"
+
+msgid "Your session has expired. Please sign in again."
+msgstr "نشست شما منقضی شده است؛ لطفاً دوباره وارد شوید."
+
+msgid "Personal and car expenses, invoices and income"
+msgstr "هزینه‌های شخصی و خودرو، فاکتورها و درآمد"
+
+msgid "Your data is stored on your own server."
+msgstr "داده‌های شما روی سرور خودتان ذخیره می‌شود."

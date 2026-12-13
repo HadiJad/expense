@@ -82,14 +82,17 @@
       <div class="nav-actions">
         {# toggle زبان — کنار toggle حالت روشن/تاریک #}
         <a id="lang-toggle" href="{% url 'language_toggle' %}?next={{ request.get_full_path|urlencode }}"
-           class="icon-btn lang-btn" aria-label="{% translate 'Switch language' %}"
-           title="{% translate 'Switch language' %}">
+           class="icon-btn lang-btn" aria-label="{% translate 'Change language' %}"
+           title="{% translate 'Change language' %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
           </svg>
           <span class="lang-code">{% if DIR == 'rtl' %}EN{% else %}FA{% endif %}</span>
         </a>
-        <button id="theme-toggle" type="button" class="icon-btn icon-theme" aria-label="{% translate 'Switch to dark mode' %}">
+        <button id="theme-toggle" type="button" class="icon-btn icon-theme"
+                data-label-dark="{% translate 'Switch to dark mode' %}"
+                data-label-light="{% translate 'Switch to light mode' %}"
+                aria-label="{% translate 'Switch to dark mode' %}" title="{% translate 'Switch to dark mode' %}">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
           </svg>

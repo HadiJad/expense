@@ -14,7 +14,7 @@
      - /health، /api/*، /admin/* → هرگز کش نمی‌شوند (تنها شبکه، بدون respondWith)
      - non-GET                  → مستقیم شبکه، بدون دخالت کش
    ============================================================ */
-const CACHE_VERSION = "v14";
+const CACHE_VERSION = "v15";
 const CACHE_NAME = `hazine-pwa-${CACHE_VERSION}`;
 const PRECACHE = [
   "/",
@@ -28,6 +28,7 @@ const PRECACHE = [
   "/static/js/jalali_picker.js",
   "/static/js/clock_picker.js",
   "/static/js/table-filters.js",
+  "/static/js/login.js",
   "/static/js/header_clock.js",
   "/static/js/dashboard_chart.js",
   "/static/js/voice_input.js",

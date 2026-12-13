@@ -197,6 +197,47 @@ submit filter buttons: 0
 static/js/table-filters.js: served with AUTO_DELAY/requestSubmit/data-auto-filter
 ```
 
+### فاز ۱۲ — صفحهٔ ورود کاربرپسند و پیام‌های هم‌زبان
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 38 tests in 10.535s
+OK
+
+$ .venv/bin/python manage.py collectstatic --noinput
+4 static files copied; 144 post-processed.
+
+$ bash scripts/check_offline_assets.sh
+[OK]   No external asset references found.
+
+$ bash -n install.sh start.sh stop.sh restart.sh update.sh uninstall.sh
+SCRIPTS_OK
+
+$ .venv/bin/python manage.py makemigrations --check --dry-run
+No changes detected
+```
+
+- `core/forms.py` → `LoginForm` با برچسب/placeholder و پیام خطای سادهٔ بومی‌سازی‌شده؛
+  در `config/urls.py` پیش از include ثبت شد.
+- قالب ورود بازطراحی شد: برند + معرفی، ساعت زنده، آیکون فیلدها، نمایش/پنهان‌کردن
+  گذرواژه، هشدار Caps Lock، پیام انقضای نشست (`?timeout=1`) و حفظ `next`.
+- همهٔ tooltipها و متن‌های JS از `{% translate %}`/`data-*` می‌آیند: تغییر زبان،
+  حالت روشن/تاریک (theme.js هم `title` را هم‌زبان می‌کند) و چشم گذرواژه.
+- خطاهای خالی‌بودن فیلد هم با کاتالوگ جنگو هم‌زبان است: «این فیلد لازم است.» / «This field is required.».
+- `login.js` جدید + precache در سرویس‌ورکر (`v15`) و نسخهٔ `1.2.5`.
+
+سرویس موقت روی پورت `8129`:
+```text
+/accounts/login/ (fa)        200  placeholder/راهنماها و tooltipهای فارسی
+/accounts/login/ (en cookie) 200  placeholder/راهنماها و tooltipهای انگلیسی
+POST ورود نادرست (fa)        200  پیام «نام کاربری یا گذرواژه نادرست است.»
+POST ورود درست (admin)       302  سپس / 200
+/static/js/login.js          200  شامل data-show-label و getModifierState
+/service-worker.js           200  شامل v15 و login.js
+```
+
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
 - فقط نکتهٔ محیطی: PyPI در این محیط در دسترس نبود؛ بستهٔ wheel از کش/پروژه‌های محلی تکمیل شد.

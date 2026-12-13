@@ -15,7 +15,10 @@
       document.documentElement.setAttribute("data-theme", t);
     })();
   </script>
+  <title>{% translate "Sign in" %} — {% translate "Accounting Assistant" %}</title>
+  <meta name="theme-color" content="#4338ca">
   <link rel="manifest" href="/static/manifest.json">
+  <link rel="icon" href="/static/icons/icon-192.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/styles.css?v={{ APP_VERSION }}">
   <link rel="stylesheet" href="/static/css/theme.css?v={{ APP_VERSION }}">
   <link rel="stylesheet" href="/static/css/jalali_picker.css?v={{ APP_VERSION }}">
@@ -24,18 +27,21 @@
   <script src="/static/js/jalali_picker.js?v={{ APP_VERSION }}" defer></script>
   <script src="/static/js/clock_picker.js?v={{ APP_VERSION }}" defer></script>
   <script src="/static/js/header_clock.js?v={{ APP_VERSION }}" defer></script>
-  <title>{% translate "Login" %}</title>
+  <script src="/static/js/login.js?v={{ APP_VERSION }}" defer></script>
 </head>
-<body class="auth-wrap">
+<body class="auth-wrap auth-page">
   <div class="auth-actions">
     <a id="lang-toggle" href="{% url 'language_toggle' %}?next={{ request.get_full_path|urlencode }}"
-       class="icon-btn lang-btn light" aria-label="{% translate 'Switch language' %}" title="{% translate 'Switch language' %}">
+       class="icon-btn lang-btn light" aria-label="{% translate 'Change language' %}" title="{% translate 'Change language' %}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
       </svg>
       <span class="lang-code">{% if DIR == 'rtl' %}EN{% else %}FA{% endif %}</span>
     </a>
-    <button id="theme-toggle" type="button" class="icon-btn icon-theme" aria-label="{% translate 'Switch to dark mode' %}">
+    <button id="theme-toggle" type="button" class="icon-btn icon-theme"
+            data-label-dark="{% translate 'Switch to dark mode' %}"
+            data-label-light="{% translate 'Switch to light mode' %}"
+            aria-label="{% translate 'Switch to dark mode' %}" title="{% translate 'Switch to dark mode' %}">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
       </svg>
@@ -46,8 +52,23 @@
     </button>
   </div>
 
-  <div class="auth-box">
-    <div class="clock-pill auth-clock" id="live-clock">
+  <main class="auth-box">
+    <div class="auth-brand">
+      <span class="auth-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="13" rx="3"/>
+          <path d="M16 3h-8l-1.5 3h11z"/>
+          <circle cx="12" cy="12.5" r="2.6"/>
+          <path d="M6 15.5h.01M18 10.5h.01"/>
+        </svg>
+      </span>
+      <span class="auth-brand-text">
+        <strong>{% translate "Accounting Assistant" %}</strong>
+        <small>{% translate "Personal and car expenses, invoices and income" %}</small>
+      </span>
+    </div>
+
+    <div class="clock-pill auth-clock" id="live-clock" title="{% translate 'Today' %}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
       </svg>
@@ -56,12 +77,66 @@
       <span class="clock-time" id="clock-time">…</span>
     </div>
 
-    <form class="card auth-card" method="post" action="{% url 'login' %}">
+    <form class="card auth-card" method="post" action="{% url 'login' %}" novalidate>
       {% csrf_token %}
-      <h2>{% translate "Login" %}</h2>
-      {{ form.as_p }}
-      <button type="submit" class="btn block">{% translate "Login" %}</button>
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+      <div class="auth-head">
+        <h1>{% translate "Welcome back" %}</h1>
+        <p class="muted">{% translate "Sign in to record your expenses and incomes." %}</p>
+      </div>
+
+      {% if request.GET.timeout %}
+      <div class="alert info auth-alert" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+        <span>{% translate "Your session has expired. Please sign in again." %}</span>
+      </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+      <div class="alert error auth-alert" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16h.01"/></svg>
+        <span>{% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span>
+      </div>
+      {% endif %}
+
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        <div class="auth-field">
+          <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          {{ form.username }}
+        </div>
+        {{ form.username.errors }}
+      </div>
+
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        <div class="auth-field">
+          <svg class="auth-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+          {{ form.password }}
+          <button type="button" class="auth-eye" id="password-toggle"
+                  aria-controls="{{ form.password.id_for_label }}" aria-pressed="false"
+                  data-show-label="{% translate 'Show password' %}"
+                  data-hide-label="{% translate 'Hide password' %}"
+                  aria-label="{% translate 'Show password' %}" title="{% translate 'Show password' %}">
+            <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.8 3.4"/><path d="M6.2 6.9C3.9 8.7 2.5 12 2.5 12s3.5 6 9.5 6a9.6 9.6 0 0 0 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+          </button>
+        </div>
+        <p class="auth-caps" id="caps-hint" role="status" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 7h-4v5H9v-5H5z"/><path d="M9 20h6"/></svg>
+          {% translate "Caps Lock is on." %}
+        </p>
+        {{ form.password.errors }}
+      </div>
+
+      <button type="submit" class="btn block auth-submit">
+        <span>{% translate "Sign in" %}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+
+      <p class="auth-note muted">{% translate "Your data is stored on your own server." %}</p>
     </form>
-  </div>
+  </main>
 </body>
 </html>

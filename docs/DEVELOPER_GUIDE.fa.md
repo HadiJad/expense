@@ -393,7 +393,8 @@ class MyForm(forms.Form):
 
 ## ۱۱) احراز هویت، session و خروج
 
-- ورود با `AuthenticationForm` جنگو و `/accounts/login/`.
+- ورود با `core.forms.LoginForm` (برچسب/راهنما/پیام خطای بومی‌سازی‌شده) روی `/accounts/login/`؛
+  قالب شامل برند، نمایش/پنهان‌کردن گذرواژه، هشدار Caps Lock و پیام انقضای نشست است.
 - خروج **POST** با CSRF؛ هدر آیکن خروج دارد.
 - `LoginRequiredMiddleware` همهٔ صفحات را محافظت می‌کند. استثناهای عمومی: ورود، health، service worker، صفحهٔ آفلاین و تغییر زبان.
 - `IdleTimeoutMiddleware` مقدار `last_activity` را در session نگه می‌دارد و پس از `IDLE_TIMEOUT_SECONDS` (پیش‌فرض ۹۰۰ ثانیه) خارج می‌کند. پولینگ پس‌زمینه تایمر را تمدید نمی‌کند.

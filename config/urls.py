@@ -1,7 +1,9 @@
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from django.urls import include, path, re_path
 
 from core import views as core_views
+from core.forms import LoginForm
 from core.views import protected_media
 
 urlpatterns = [
@@ -16,6 +18,15 @@ urlpatterns = [
     # Uploaded invoice images are private: authenticated users only.
     re_path(r"^media/(?P<path>.*)$", protected_media, name="protected_media"),
     path("admin/", admin.site.urls),
+    # ورود با فرم بومی‌سازی‌شده (برچسب/راهنما/خطا) — باید پیش از include بیاید.
+    path(
+        "accounts/login/",
+        auth_views.LoginView.as_view(
+            template_name="registration/login.html",
+            authentication_form=LoginForm,
+        ),
+        name="login",
+    ),
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("dashboard.urls")),
     path("", include("expenses.urls")),

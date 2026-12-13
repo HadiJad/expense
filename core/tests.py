@@ -177,3 +177,54 @@ class IdleTimeoutTests(TestCase):
         response = self.client.get("/api/reminders/")
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.json()["detail"], "session_expired")
+
+
+class LoginPageTests(TestCase):
+    """صفحهٔ ورود: رابط کاربرپسند و پیام/راهنمای هم‌زبان."""
+
+    def test_login_page_persian_strings(self):
+        resp = self.client.get("/accounts/login/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "نام کاربری خود را وارد کنید")
+        self.assertContains(resp, "گذرواژهٔ خود را وارد کنید")
+        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, 'title="تغییر زبان"')
+        self.assertContains(resp, "نمایش گذرواژه")
+        self.assertContains(resp, "کلید Caps Lock روشن است.")
+
+    def test_login_page_english_strings(self):
+        self.client.cookies["django_language"] = "en"
+        resp = self.client.get("/accounts/login/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Enter your username")
+        self.assertContains(resp, "Enter your password")
+        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertContains(resp, 'title="Change language"')
+        self.assertContains(resp, "Show password")
+
+    def test_invalid_login_error_follows_language(self):
+        resp = self.client.post("/accounts/login/", {"username": "", "password": ""})
+        self.assertContains(resp, "این فیلد لازم است.")
+
+        resp = self.client.post(
+            "/accounts/login/", {"username": "nobody", "password": "wrong"}
+        )
+        self.assertContains(resp, "نام کاربری یا گذرواژه نادرست است.")
+
+        self.client.cookies["django_language"] = "en"
+        resp = self.client.post(
+            "/accounts/login/", {"username": "nobody", "password": "wrong"}
+        )
+        self.assertContains(resp, "Username or password is incorrect.")
+
+    def test_timeout_notice_and_next_target(self):
+        resp = self.client.get("/accounts/login/?timeout=1&next=/expenses/")
+        self.assertContains(resp, "نشست شما منقضی شده است")
+        self.assertContains(resp, 'name="next" value="/expenses/"')
+
+    def test_valid_login_redirects(self):
+        User.objects.create_user("loginuser", password="pw!!123")
+        resp = self.client.post(
+            "/accounts/login/", {"username": "loginuser", "password": "pw!!123"}
+        )
+        self.assertEqual(resp.status_code, 302)
