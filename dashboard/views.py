@@ -11,9 +11,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from core.jalali import jalali_month_range, jalali_parts, parse_amount, parse_jalali_soft
+from core.jalali import jalali_month_range, jalali_parts, parse_amount, parse_jalali_soft, parse_time_text
 from core.jalali_utils import is_fa_lang, jalali_datetime, month_names_local, num_local
-from expenses.forms import IncomeForm
 from expenses.models import Category, Expense, Income
 from vehicles.models import CarExpense, MaintenanceSchedule, MaintenanceType, Vehicle
 
@@ -85,8 +84,8 @@ def _cards():
     return cards
 
 
-def _recent(limit=10):
-    """۱۰ آیتم اخیر (هزینهٔ عمومی + هزینهٔ خودرو + درآمد) ادغام‌شده."""
+def _recent(limit=50):
+    """آیتم‌های اخیر (هزینهٔ عمومی + هزینهٔ خودرو + درآمد) ادغام‌شده."""
     mid_time = datetime.time(0, 0)
     items = []
     for expense in Expense.objects.all()[:limit]:
@@ -97,6 +96,7 @@ def _recent(limit=10):
                 "title": expense.item_name,
                 "amount": expense.total,
                 "kind": _("General"),
+                "kind_key": "general",
                 "income": False,
             }
         )
@@ -108,6 +108,7 @@ def _recent(limit=10):
                 "title": f"{car_expense.vehicle} — {car_expense.item_name}",
                 "amount": car_expense.amount,
                 "kind": _("Car"),
+                "kind_key": "car",
                 "income": False,
             }
         )
@@ -119,11 +120,47 @@ def _recent(limit=10):
                 "title": income.title,
                 "amount": income.amount,
                 "kind": _("Income"),
+                "kind_key": "income",
                 "income": True,
             }
         )
     items.sort(key=lambda row: (row["date"], row["time"]), reverse=True)
     return items[:limit]
+
+
+def _filter_recent(rows, get):
+    """فیلتر ستونی جدول تراکنش‌های اخیر (داده‌ها در حافظه ادغام شده‌اند)."""
+    date_from = parse_jalali_soft(get.get("f_date_from", ""))
+    date_to = parse_jalali_soft(get.get("f_date_to", ""))
+    time_from = parse_time_text(get.get("f_time_from", ""))
+    time_to = parse_time_text(get.get("f_time_to", ""))
+    kind = (get.get("f_kind") or "").strip()
+    title = (get.get("f_title") or "").strip().lower()
+    amount = parse_amount(get.get("f_amount", ""))
+    result = []
+    for row in rows:
+        if date_from and row["date"] < date_from:
+            continue
+        if date_to and row["date"] > date_to:
+            continue
+        if time_from and row["time"] < time_from:
+            continue
+        if time_to and row["time"] > time_to:
+            continue
+        if kind == "income" and not row["income"]:
+            continue
+        if kind == "expense" and row["income"]:
+            continue
+        if kind == "general" and row["kind_key"] != "general":
+            continue
+        if kind == "car" and row["kind_key"] != "car":
+            continue
+        if title and title not in str(row["title"]).lower():
+            continue
+        if amount is not None and int(row["amount"] or 0) != amount:
+            continue
+        result.append(row)
+    return result
 
 
 def _month_daily_series(year, month):
@@ -210,7 +247,7 @@ def dashboard(request):
             "month_income": month_income,
             "month_total": month_total,
             "balance": month_income - month_total,
-            "recent": _recent(),
+            "recent": _filter_recent(_recent(limit=50), request.GET)[:10],
             "today_j": today,
             "today_jalali": jalali_datetime(timezone.localtime(timezone.now())),
             "chart": _month_daily_series(year, month),
@@ -222,8 +259,6 @@ def dashboard(request):
             "next_y": ny,
             "next_m": nm,
             "is_current": (year, month) == (jy, jm),
-            "income_form": IncomeForm(),
-            "incomes": Income.objects.all()[:10],
         },
     )
 

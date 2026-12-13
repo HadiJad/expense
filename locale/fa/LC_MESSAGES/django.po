@@ -755,3 +755,33 @@ msgstr "سال باید بین %(min)s و %(max)s باشد."
 
 msgid "Your browser does not support voice input; you can type the sentence below and press Fill fields."
 msgstr "مرورگر شما از ورود صوتی پشتیبانی نمی‌کند؛ می‌توانید جمله را تایپ و دکمهٔ «پرکردن فیلدها از متن» را بزنید."
+
+msgid "From"
+msgstr "از"
+
+msgid "To"
+msgstr "تا"
+
+msgid "Filter"
+msgstr "فیلتر"
+
+msgid "Clear filters"
+msgstr "پاک کردن فیلترها"
+
+msgid "All"
+msgstr "همه"
+
+msgid "Contains…"
+msgstr "شامل…"
+
+msgid "Filter each column, then apply."
+msgstr "هر ستون را فیلتر کنید، سپس اعمال."
+
+msgid "All incomes"
+msgstr "همهٔ درآمدها"
+
+msgid "No income recorded yet."
+msgstr "هنوز درآمدی ثبت نشده است."
+
+msgid "No invoice awaiting confirmation."
+msgstr "فاکتور در انتظار تأیید نیست."

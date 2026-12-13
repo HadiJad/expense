@@ -1,11 +1,22 @@
 {% extends "base.html" %}
-{% load i18n jalali_extras %}
+{% load i18n jalali_extras query_extras %}
 {% block title %}{% translate "Dashboard" %}{% endblock %}
 {% block content %}
 {% translate "Dashboard" as dash_title %}
+{% translate "From" as from_label %}
+{% translate "To" as to_label %}
+{% translate "Filter" as filter_label %}
+{% translate "Clear filters" as clear_label %}
 <div class="row" style="justify-content: space-between; margin-bottom: 14px">
   <h1 style="margin: 0">{{ dash_title }}</h1>
   <small class="muted">{% translate "Today:" %} {{ today_jalali }}</small>
+</div>
+
+<div class="row" style="margin-bottom:16px; flex-wrap: wrap; gap: 8px">
+  <a href="{% url 'expense_create' %}" class="btn">+ {% translate "General expense" %}</a>
+  <a href="{% url 'car_create' %}" class="btn">+ {% translate "Car expense" %}</a>
+  <a href="{% url 'invoice_upload' %}" class="btn ghost">{% translate "Invoice OCR" %}</a>
+  <a href="{% url 'income_list' %}" class="btn ghost">+ {% translate "Add income" %}</a>
 </div>
 
 <div class="grid" style="margin-bottom:16px">
@@ -57,7 +68,11 @@
       </form>
       <form method="post" action="{% url 'schedule_update' c.id %}" class="row" style="flex:1">
         {% csrf_token %}
+        {% if LANG|slice:":2" == "en" %}
+        <input type="date" name="next_due" class="form-control" dir="ltr" style="max-width:150px" aria-label="{% translate 'Due:' %}">
+        {% else %}
         <input type="text" name="next_due" class="form-control jalali-input" data-jalali-datepicker="1" data-date-only="1" autocomplete="off" dir="ltr" inputmode="numeric" placeholder="۱۴۰۴/۰۵/۱۲" style="max-width:150px">
+        {% endif %}
         <input type="hidden" name="next" value="{% url 'dashboard' %}">
         <button type="submit" class="btn sm ghost">{% translate "Set due" %}</button>
       </form>
@@ -71,10 +86,46 @@
 <div class="row" style="justify-content: space-between; margin-top: 18px; flex-wrap: wrap; gap: 10px">
   <h2 style="margin:0">{% translate "Recent transactions" %}</h2>
 </div>
+
+<form id="dash-filters" method="get" action="{% url 'dashboard' %}" class="filter-note">
+  {% hidden_query %}
+  <span class="muted">{% translate "Filter each column, then apply." %}</span>
+  <span class="row" style="gap:6px">
+    <button type="submit" class="btn sm">{{ filter_label }}</button>
+    <button type="button" class="btn sm ghost" data-clear-filters data-form="dash-filters">{{ clear_label }}</button>
+  </span>
+</form>
+
 <div class="card">
   <div class="table-scroll">
     <table>
-      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Time" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+      <thead>
+        <tr><th>{% translate "Date" %}</th><th>{% translate "Time" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th><th>{% translate "Amount" %}</th></tr>
+        <tr class="filter-row">
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_date_input.html" with name="f_date_from" form="dash-filters" label=from_label placeholder=from_label %}
+              {% include "includes/filter_date_input.html" with name="f_date_to" form="dash-filters" label=to_label placeholder=to_label %}
+            </div>
+          </th>
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_time_input.html" with name="f_time_from" form="dash-filters" label=from_label %}
+              {% include "includes/filter_time_input.html" with name="f_time_to" form="dash-filters" label=to_label %}
+            </div>
+          </th>
+          <th>
+            <select name="f_kind" form="dash-filters" aria-label="{% translate 'Type' %}">
+              <option value="">{% translate "All" %}</option>
+              <option value="general" {% if request.GET.f_kind == "general" %}selected{% endif %}>{% translate "General" %}</option>
+              <option value="car" {% if request.GET.f_kind == "car" %}selected{% endif %}>{% translate "Car" %}</option>
+              <option value="income" {% if request.GET.f_kind == "income" %}selected{% endif %}>{% translate "Income" %}</option>
+            </select>
+          </th>
+          <th><input type="text" name="f_title" form="dash-filters" value="{{ request.GET.f_title }}" placeholder="{% translate 'Contains…' %}" aria-label="{% translate 'Description' %}"></th>
+          <th><input type="text" name="f_amount" form="dash-filters" value="{{ request.GET.f_amount }}" inputmode="numeric" placeholder="{% translate 'Amount' %}" aria-label="{% translate 'Amount' %}"></th>
+        </tr>
+      </thead>
       <tbody>
         {% for row in recent %}
         <tr>
@@ -90,44 +141,6 @@
       </tbody>
     </table>
   </div>
-</div>
-
-<div class="grid" style="grid-template-columns: minmax(300px, 1fr); margin-top: 16px">
-  <div class="card">
-    <h3 style="margin-top:0">{% translate "Add income" %}</h3>
-    <form method="post" action="{% url 'income_add' %}" class="fbar">
-      {% csrf_token %}
-      {{ income_form.as_p }}
-      <button type="submit" class="btn">{% translate "Save income" %}</button>
-    </form>
-    {% if incomes %}
-    <div class="table-scroll" style="margin-top: 12px">
-      <table>
-        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Source" %}</th><th>{% translate "Amount" %}</th><th></th></tr></thead>
-        <tbody>
-          {% for i in incomes %}
-          <tr>
-            <td>{{ i.date|jdate_num }}</td>
-            <td>{{ i.title }}</td>
-            <td class="price pos">{{ i.amount|money }}</td>
-            <td>
-              <form method="post" action="{% url 'income_delete' i.pk %}">
-                {% csrf_token %}<button type="submit" class="btn sm danger">{% translate "Delete" %}</button>
-              </form>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% endif %}
-  </div>
-</div>
-
-<div class="row" style="margin-top:14px">
-  <a href="{% url 'expense_create' %}" class="btn">+ {% translate "General expense" %}</a>
-  <a href="{% url 'car_create' %}" class="btn">+ {% translate "Car expense" %}</a>
-  <a href="{% url 'invoice_upload' %}" class="btn ghost">{% translate "Invoice OCR" %}</a>
 </div>
 {% endblock %}
 

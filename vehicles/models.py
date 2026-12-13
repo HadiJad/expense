@@ -76,6 +76,21 @@ class MaintenanceType(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        previous_interval = None
+        if self.pk and self._state.adding is False:
+            previous_interval = (
+                type(self)
+                .objects.filter(pk=self.pk)
+                .values_list("default_interval_days", flat=True)
+                .first()
+            )
+        super().save(*args, **kwargs)
+        if previous_interval is not None and previous_interval != self.default_interval_days:
+            from .services import reschedule_for_type
+
+            reschedule_for_type(self, self.default_interval_days)
+
 
 class MaintenanceSchedule(models.Model):
     vehicle = models.ForeignKey(

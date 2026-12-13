@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-{% load i18n jalali_extras %}
+{% load i18n jalali_extras query_extras %}
 {% block title %}{% translate "Expenses" %} — {% translate "Accounting Assistant" %}{% endblock %}
 {% block content %}
 {% translate "General expenses" as list_title %}
+{% translate "From" as from_label %}
+{% translate "To" as to_label %}
 <h1>{{ list_title }}</h1>
 
 <div class="card" style="margin-bottom:14px">
@@ -24,6 +26,15 @@
   </form>
 </div>
 
+<form id="expense-filters" method="get" action="{% url 'expense_list' %}" class="filter-note">
+  {% hidden_query %}
+  <span class="muted">{% translate "Filter each column, then apply." %}</span>
+  <span class="row" style="gap:6px">
+    <button type="submit" class="btn sm">{% translate "Filter" %}</button>
+    <button type="button" class="btn sm ghost" data-clear-filters data-form="expense-filters">{% translate "Clear filters" %}</button>
+  </span>
+</form>
+
 <div class="card">
   <div class="row" style="justify-content: space-between; margin-bottom: 12px">
     <strong>{% if period_label %}{{ period_label }}{% else %}{% translate "Selected period" %}{% endif %}</strong>
@@ -33,6 +44,27 @@
     <table>
       <thead>
         <tr><th>#</th><th>{% translate "Date" %}</th><th>{% translate "Time" %}</th><th>{% translate "Category" %}</th><th>{% translate "Description" %}</th><th>{% translate "Qty" %}</th><th>{% translate "Unit price" %}</th><th>{% translate "Total" %}</th><th></th></tr>
+        <tr class="filter-row">
+          <th><input type="text" name="f_id" form="expense-filters" value="{{ request.GET.f_id }}" inputmode="numeric" placeholder="#" aria-label="#"></th>
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_date_input.html" with name="f_date_from" form="expense-filters" label=from_label placeholder=from_label %}
+              {% include "includes/filter_date_input.html" with name="f_date_to" form="expense-filters" label=to_label placeholder=to_label %}
+            </div>
+          </th>
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_time_input.html" with name="f_time_from" form="expense-filters" label=from_label %}
+              {% include "includes/filter_time_input.html" with name="f_time_to" form="expense-filters" label=to_label %}
+            </div>
+          </th>
+          <th><input type="text" name="f_category" form="expense-filters" value="{{ request.GET.f_category }}" placeholder="{% translate 'Contains…' %}" aria-label="{% translate 'Category' %}"></th>
+          <th><input type="text" name="f_item" form="expense-filters" value="{{ request.GET.f_item }}" placeholder="{% translate 'Contains…' %}" aria-label="{% translate 'Description' %}"></th>
+          <th><input type="text" name="f_qty" form="expense-filters" value="{{ request.GET.f_qty }}" inputmode="decimal" placeholder="{% translate 'Qty' %}" aria-label="{% translate 'Qty' %}"></th>
+          <th><input type="text" name="f_unit" form="expense-filters" value="{{ request.GET.f_unit }}" inputmode="numeric" placeholder="{% translate 'Unit price' %}" aria-label="{% translate 'Unit price' %}"></th>
+          <th><input type="text" name="f_total" form="expense-filters" value="{{ request.GET.f_total }}" inputmode="numeric" placeholder="{% translate 'Total' %}" aria-label="{% translate 'Total' %}"></th>
+          <th><button type="button" class="btn sm ghost" data-clear-filters data-form="expense-filters" aria-label="{% translate 'Clear filters' %}">×</button></th>
+        </tr>
       </thead>
       <tbody>
         {% for e in expenses %}

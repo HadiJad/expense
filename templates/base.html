@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/static/css/theme.css?v={{ APP_VERSION }}">
   <link rel="stylesheet" href="/static/css/jalali_picker.css?v={{ APP_VERSION }}">
   <link rel="stylesheet" href="/static/css/clock_picker.css?v={{ APP_VERSION }}">
+  <link rel="stylesheet" href="/static/css/table-filters.css?v={{ APP_VERSION }}">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -55,6 +56,10 @@
         <a href="{% url 'expense_list' %}" class="tab {% if request.resolver_match.url_name in 'expense_list expense_create expense_edit' %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-2.3-1.5L14.4 21l-2.4-1.5L9.6 21l-2.3-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
           <span>{% translate "Expenses" %}</span>
+        </a>
+        <a href="{% url 'income_list' %}" class="tab {% if request.resolver_match.url_name in 'income_list income_add' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M16 14.5h2.5"/><path d="M6 6l2-2h8l2 2"/></svg>
+          <span>{% translate "Incomes" %}</span>
         </a>
         <a href="{% url 'invoice_upload' %}" class="tab {% if request.resolver_match.url_name in 'invoice_upload invoice_review' %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13l3 3v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
@@ -126,6 +131,7 @@
 
   <script src="/static/js/jalali_picker.js?v={{ APP_VERSION }}" defer></script>
   <script src="/static/js/clock_picker.js?v={{ APP_VERSION }}" defer></script>
+  <script src="/static/js/table-filters.js?v={{ APP_VERSION }}" defer></script>
   <script src="/static/js/header_clock.js?v={{ APP_VERSION }}" defer></script>
   <script src="/static/js/theme.js?v={{ APP_VERSION }}" defer></script>
   {% block extra_js %}{% endblock %}

@@ -7,6 +7,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from core.filters import (
+    filter_date_range,
+    filter_decimal,
+    filter_number,
+    filter_text,
+    filter_time_range,
+    text_value,
+)
 from core.jalali import (
     jalali_month_range,
     jalali_parts,
@@ -30,7 +38,11 @@ def _param_int(get, name, default=0):
 
 
 def _filtered_expenses(request):
-    """فیلتر لیست: ماه شمسی پیش‌فرض، یا بازهٔ از/تا، دسته، جست‌وجوی متنی + جمع."""
+    """فیلتر لیست: ماه شمسی پیش‌فرض، یا بازهٔ از/تا، دسته، جست‌وجوی متنی + جمع.
+
+    فیلترهای ستونی (زیر سرستون‌ها) با پیشوند ``f_`` جدا نگه داشته می‌شوند تا
+    با فیلتر دورهٔ بالای صفحه تداخل نکنند.
+    """
     today = timezone.localdate()
     jy, jm = jalali_parts(today)
     year = _param_int(request.GET, "y", jy)
@@ -38,16 +50,32 @@ def _filtered_expenses(request):
     date_from = parse_jalali_soft(request.GET.get("from", ""))
     date_to = parse_jalali_soft(request.GET.get("to", ""))
     qs = Expense.objects.all()
+    f_date_from = text_value(request.GET, "f_date_from")
+    f_date_to = text_value(request.GET, "f_date_to")
     if date_from or date_to:
         if date_from:
             qs = qs.filter(date__gte=date_from)
         if date_to:
             qs = qs.filter(date__lte=date_to)
         month = 0
-    else:
+    elif not (f_date_from or f_date_to):
         month = month if 1 <= month <= 12 else jm
         start, end = jalali_month_range(year, month)
         qs = qs.filter(date__range=(start, end))
+
+    if f_date_from or f_date_to:
+        qs = filter_date_range(qs, "date", f_date_from, f_date_to, date_lookup=False)
+        month = 0
+    qs = filter_time_range(
+        qs, "time", text_value(request.GET, "f_time_from"), text_value(request.GET, "f_time_to")
+    )
+    qs = filter_text(qs, "category__name", text_value(request.GET, "f_category"))
+    qs = filter_text(qs, "item_name", text_value(request.GET, "f_item"))
+    qs = filter_number(qs, "pk", text_value(request.GET, "f_id"))
+    qs = filter_decimal(qs, "qty", text_value(request.GET, "f_qty"))
+    qs = filter_number(qs, "unit_price", text_value(request.GET, "f_unit"))
+    qs = filter_number(qs, "total", text_value(request.GET, "f_total"))
+
     category_id = _param_int(request.GET, "cat")
     query = (request.GET.get("q") or "").strip()
     if category_id:
@@ -129,25 +157,49 @@ def expense_delete(request, pk):
 # ---------- درآمد ----------
 
 
-def income_add(request):
-    """ثبت درآمد از داشبورد — برای نمودار هزینه/درآمد."""
+def income_list(request):
+    """صفحهٔ مستقل درآمد: ثبت، فهرست، فیلتر ستونی و حذف."""
+    form = IncomeForm(request.POST or None)
     if request.method == "POST":
-        form = IncomeForm(request.POST)
         if form.is_valid():
-            obj = form.save()
+            form.save()
             messages.success(request, _("Income saved."))
-        else:
-            for field_errors in form.errors.values():
-                for error in field_errors:
-                    messages.error(request, error)
-    return redirect("dashboard")
+            return redirect("income_list")
+        for field_errors in form.errors.values():
+            for error in field_errors:
+                messages.error(request, error)
+
+    qs = Income.objects.all()
+    qs = filter_date_range(
+        qs, "date",
+        text_value(request.GET, "f_date_from"), text_value(request.GET, "f_date_to"),
+        date_lookup=False,
+    )
+    qs = filter_time_range(
+        qs, "time",
+        text_value(request.GET, "f_time_from"), text_value(request.GET, "f_time_to"),
+    )
+    qs = filter_text(qs, "title", text_value(request.GET, "f_title"))
+    qs = filter_text(qs, "note", text_value(request.GET, "f_note"))
+    qs = filter_number(qs, "amount", text_value(request.GET, "f_amount"))
+    total = qs.aggregate(Sum("amount"))["amount__sum"] or 0
+    return render(
+        request,
+        "expenses/income_list.html",
+        {"incomes": qs[:300], "total": total, "form": form},
+    )
+
+
+def income_add(request):
+    """سازگاری با URL قدیمی؛ ثبت درآمد در صفحهٔ مستقل انجام می‌شود."""
+    return income_list(request)
 
 
 def income_delete(request, pk):
     if request.method == "POST":
         get_object_or_404(Income, pk=pk).delete()
         messages.info(request, _("Income deleted."))
-    return redirect("dashboard")
+    return redirect("income_list")
 
 
 # ---------- فاکتور ----------
@@ -183,8 +235,25 @@ def invoice_upload(request):
         else:
             messages.success(request, _("Invoice recognized; review and confirm the data."))
         return redirect("invoice_review", pk=invoice.pk)
-    pending = Invoice.objects.exclude(status=Invoice.Status.CONFIRMED).order_by("-uploaded_at")[:20]
-    return render(request, "expenses/invoice_upload.html", {"form": form, "pending": pending})
+    pending = Invoice.objects.exclude(status=Invoice.Status.CONFIRMED)
+    pending = filter_date_range(
+        pending, "uploaded_at",
+        text_value(request.GET, "f_uploaded_from"), text_value(request.GET, "f_uploaded_to"),
+    )
+    pending = filter_date_range(
+        pending, "invoice_date",
+        text_value(request.GET, "f_date_from"), text_value(request.GET, "f_date_to"),
+        date_lookup=False,
+    )
+    status = (request.GET.get("f_status") or "").strip()
+    if status in {choice for choice, _label in Invoice.Status.choices}:
+        pending = pending.filter(status=status)
+    pending = pending.order_by("-uploaded_at")[:20]
+    return render(
+        request,
+        "expenses/invoice_upload.html",
+        {"form": form, "pending": pending, "statuses": Invoice.Status.choices},
+    )
 
 
 def invoice_review(request, pk):

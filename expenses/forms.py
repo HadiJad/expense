@@ -56,11 +56,12 @@ class IncomeForm(forms.ModelForm):
     """فرم ثبت درآمد — برای نمودار هزینه/درآمد داشبورد."""
 
     date = JalaliDateField(label=_("Date (Jalali)"), initial=timezone.localdate)
+    time = JalaliTimeField(label=_("Time"), required=False, widget=ClockTimeInput)
     amount = forms.CharField(label=_("Amount"), widget=forms.TextInput(attrs=_INPUT))
 
     class Meta:
         model = Income
-        fields = ["date", "title", "amount", "note"]
+        fields = ["date", "time", "title", "amount", "note"]
         widgets = {
             "title": forms.TextInput(attrs=_INPUT),
             "note": forms.Textarea(attrs={"class": "form-control", "rows": 1}),

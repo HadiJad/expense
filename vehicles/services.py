@@ -13,6 +13,20 @@ DEFAULT_INTERVALS = {
 }
 
 
+def reschedule_for_type(maintenance_type, interval_days=None):
+    """Recompute every schedule of a maintenance type after its interval changes.
+
+    The dashboard shows ``interval_days`` and ``next_due_date`` from the
+    schedule, so a settings-page edit must reach existing schedules too.
+    """
+    interval = int(interval_days or maintenance_type.default_interval_days)
+    for schedule in MaintenanceSchedule.objects.filter(type=maintenance_type):
+        schedule.interval_days = interval
+        schedule.next_due_date = schedule.last_done_date + timedelta(days=interval)
+        schedule.save(update_fields=["interval_days", "next_due_date"])
+    return interval
+
+
 def update_schedule_for_expense(expense):
     """اگر دستهٔ هزینه به نوع نگهداری نگاشت شود (روغن/باتری/لاستیک/تسمه تایم/سرویس)،
     برنامهٔ آن خودرو ایجاد یا به‌روز می‌شود:

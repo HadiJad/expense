@@ -18,8 +18,8 @@
 - [x] فاز ۰ — Audit
 - [x] فاز ۱ — Config و Production (`.env`، WhiteNoise، gunicorn، media محافظت‌شده)
 - [~] فاز ۲ — تم/زبان/ساعت/سشن/خروج انجام شد؛ GeoIP پیش‌فرض باقی مانده
-- [ ] فاز ۳ — DateTimePicker واحد
-- [ ] فاز ۴ — فیلتر جداول
+- [~] فاز ۳ — تقویم زبان‌آگاه (جلالی/میلادی) + پیکر ساعت انجام شد؛ پنل ترکیبی date+time باقی مانده
+- [x] فاز ۴ — فیلتر ستونی Excel-like سمت سرور روی همهٔ جداول
 - [x] فاز ۵ — آفلاین/Asset (بررسی asset خارجی + بستهٔ کامل wheel)
 - [x] فاز ۶ — اسکریپت‌ها/سرویس/نصب
 - [x] فاز ۷ — تست/مستندات (راهنمای FA/EN، ۲۳ تست، smoke)
@@ -87,6 +87,48 @@ repo:    https://github.com/HadiJad/expense (public)
 branch:  main @ 2bb64f6
 tags:    v1.0.0, v1.0.1, v1.0.2, v1.0.3, v1.0.4
 ```
+
+### فاز ۹ — پنج به‌روزرسانی UI/رفتار (۱۴۰۵/۰۹)
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 32 tests in 9.329s
+OK
+
+$ .venv/bin/python manage.py collectstatic --noinput
+3 static files copied to staticfiles, 143 post-processed.
+
+$ bash scripts/check_offline_assets.sh
+[OK]   No external asset references found.
+
+$ bash -n install.sh start.sh stop.sh restart.sh update.sh uninstall.sh
+SCRIPTS_OK
+```
+
+سرویس موقت روی پورت 8124 (DEBUG=0، بدون دست‌زدن به سرویس 8002):
+```text
+/health                                  200
+/accounts/login/                         200
+/static/js/jalali_picker.js              200
+/static/js/table-filters.js              200
+/static/css/table-filters.css            200
+login POST (admin)                       302
+/ /expenses/ /incomes/ /cars/            200
+/vehicles/ /invoices/upload/ /settings/  200
+```
+
+موارد پیاده‌شده:
+- تغییر بازهٔ نوع نگهداری در تنظیمات، برنامه‌های موجود (`interval_days` و `next_due_date`) را هم به‌روز می‌کند.
+- صفحهٔ مستقل `/incomes/` + آیتم منو؛ فرم/جدول درآمد از داشبورد حذف شد.
+- دکمه‌های «هزینهٔ عمومی»، «هزینهٔ خودرو»، «فاکتور OCR» و «افزودن درآمد» بالای داشبورد.
+- ردیف فیلتر ستونی (`f_*`) زیر سرستون جداول هزینه‌ها، خودرو، درآمدها، فاکتورها، تراکنش‌های اخیر و تنظیمات؛
+  فرم GET با «فیلتر» و «پاک‌کردن فیلترها»؛ حفظ بازه/دسته/ماه در URL.
+- تقویم فارسی جلالی با هفتهٔ شنبه‌محور؛ فرم‌ها/فیلترهای انگلیسی با تقویم میلادی و `type=date`.
 
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.

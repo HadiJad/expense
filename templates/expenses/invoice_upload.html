@@ -1,7 +1,9 @@
 {% extends "base.html" %}
-{% load i18n jalali_extras %}
+{% load i18n jalali_extras query_extras %}
 {% block title %}{% translate "Invoice upload" %}{% endblock %}
 {% block content %}
+{% translate "From" as from_label %}
+{% translate "To" as to_label %}
 <div class="card" style="max-width: 560px">
   <h2>{% translate "Invoice upload (offline OCR)" %}</h2>
   <form method="post" enctype="multipart/form-data">
@@ -15,12 +17,45 @@
   <p class="muted">{% translate "Send the invoice image; if Tesseract is installed, date/time and lines are recognized. Otherwise the image stays ready for manual entry." %}</p>
 </div>
 
-{% if pending %}
-<div class="card" style="margin-top: 16px">
-  <h3>{% translate "Invoices awaiting confirmation" %}</h3>
+<form id="invoice-filters" method="get" action="{% url 'invoice_upload' %}" class="filter-note" style="margin-top:16px">
+  {% hidden_query %}
+  <span class="muted">{% translate "Filter each column, then apply." %}</span>
+  <span class="row" style="gap:6px">
+    <button type="submit" class="btn sm">{% translate "Filter" %}</button>
+    <button type="button" class="btn sm ghost" data-clear-filters data-form="invoice-filters">{% translate "Clear filters" %}</button>
+  </span>
+</form>
+
+<div class="card" style="margin-top: 8px">
+  <h3 style="margin-top:0">{% translate "Invoices awaiting confirmation" %}</h3>
   <div class="table-scroll">
     <table>
-      <thead><tr><th>{% translate "Uploaded" %}</th><th>{% translate "Invoice date" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+      <thead>
+        <tr><th>{% translate "Uploaded" %}</th><th>{% translate "Invoice date" %}</th><th>{% translate "Status" %}</th><th></th></tr>
+        <tr class="filter-row">
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_date_input.html" with name="f_uploaded_from" form="invoice-filters" label=from_label placeholder=from_label %}
+              {% include "includes/filter_date_input.html" with name="f_uploaded_to" form="invoice-filters" label=to_label placeholder=to_label %}
+            </div>
+          </th>
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_date_input.html" with name="f_date_from" form="invoice-filters" label=from_label placeholder=from_label %}
+              {% include "includes/filter_date_input.html" with name="f_date_to" form="invoice-filters" label=to_label placeholder=to_label %}
+            </div>
+          </th>
+          <th>
+            <select name="f_status" form="invoice-filters" aria-label="{% translate 'Status' %}">
+              <option value="">{% translate "All" %}</option>
+              {% for value, label in statuses %}
+              <option value="{{ value }}" {% if value == request.GET.f_status %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </th>
+          <th><button type="button" class="btn sm ghost" data-clear-filters data-form="invoice-filters" aria-label="{% translate 'Clear filters' %}">×</button></th>
+        </tr>
+      </thead>
       <tbody>
         {% for i in pending %}
         <tr>
@@ -29,10 +64,11 @@
           <td><span class="badge">{{ i.get_status_display }}</span></td>
           <td><a class="btn sm ghost" href="{% url 'invoice_review' i.pk %}">{% translate "Review" %}</a></td>
         </tr>
+        {% empty %}
+        <tr><td colspan="4" class="muted">{% translate "No invoice awaiting confirmation." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-{% endif %}
 {% endblock %}

@@ -1,0 +1,5 @@
+{% if LANG|slice:":2" == "en" %}
+<input type="text" name="{{ name }}" form="{{ form }}" class="form-control clock-input" data-clock="1" autocomplete="off" dir="ltr" inputmode="numeric" placeholder="14:30" aria-label="{{ label }}" title="{{ label }}">
+{% else %}
+<input type="text" name="{{ name }}" form="{{ form }}" class="form-control clock-input" data-clock="1" autocomplete="off" dir="ltr" inputmode="numeric" placeholder="۱۴:۳۰" aria-label="{{ label }}" title="{{ label }}">
+{% endif %}

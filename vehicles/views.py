@@ -6,7 +6,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from core.jalali import jalali_month_range, jalali_parts, parse_jalali_soft
+from core.filters import (
+    filter_date_range,
+    filter_exact,
+    filter_number,
+    filter_text,
+    filter_time_range,
+    text_value,
+)
+from core.jalali import jalali_month_range, jalali_parts, parse_amount, parse_jalali_soft, parse_time_text
 from core.jalali_utils import month_names_local, num_local
 
 from .forms import CarExpenseForm, VehicleForm
@@ -29,16 +37,35 @@ def _period_queryset(request):
     date_from = parse_jalali_soft(request.GET.get("from", ""))
     date_to = parse_jalali_soft(request.GET.get("to", ""))
     qs = CarExpense.objects.all()
+    f_date_from = text_value(request.GET, "f_date_from")
+    f_date_to = text_value(request.GET, "f_date_to")
     if date_from or date_to:
         if date_from:
             qs = qs.filter(date__gte=date_from)
         if date_to:
             qs = qs.filter(date__lte=date_to)
         month = 0
-    else:
+    elif not (f_date_from or f_date_to):
         month = month if 1 <= month <= 12 else jm
         start, end = jalali_month_range(year, month)
         qs = qs.filter(date__range=(start, end))
+
+    if f_date_from or f_date_to:
+        qs = filter_date_range(qs, "date", f_date_from, f_date_to, date_lookup=False)
+        month = 0
+    qs = filter_time_range(
+        qs, "time", text_value(request.GET, "f_time_from"), text_value(request.GET, "f_time_to")
+    )
+    qs = filter_text(qs, "vehicle__name", text_value(request.GET, "f_vehicle"))
+    f_category = text_value(request.GET, "f_category")
+    allowed_categories = {choice for choice, _label in CarExpense.Category.choices}
+    if f_category in allowed_categories:
+        qs = filter_exact(qs, "category", f_category)
+    qs = filter_text(qs, "item_name", text_value(request.GET, "f_item"))
+    qs = filter_number(qs, "pk", text_value(request.GET, "f_id"))
+    qs = filter_number(qs, "amount", text_value(request.GET, "f_amount"))
+    qs = filter_number(qs, "odometer", text_value(request.GET, "f_odometer"))
+
     category = (request.GET.get("category") or "").strip()
     if category:
         qs = qs.filter(category=category)
@@ -58,6 +85,14 @@ def car_list(request):
         .annotate(total=Sum("amount"))
         .order_by("-total")
     )
+    pv_vehicle = text_value(request.GET, "pv_vehicle").lower()
+    if pv_vehicle:
+        per_vehicle = [
+            row for row in per_vehicle if pv_vehicle in row["vehicle__name"].lower()
+        ]
+    pv_total = parse_amount(request.GET.get("pv_total", ""))
+    if pv_total is not None:
+        per_vehicle = [row for row in per_vehicle if row["total"] == pv_total]
     month_names = month_names_local()
     return render(
         request,

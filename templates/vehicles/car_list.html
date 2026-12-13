@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-{% load i18n jalali_extras %}
+{% load i18n jalali_extras query_extras %}
 {% block title %}{% translate "Car expenses" %}{% endblock %}
 {% block content %}
 {% translate "Car expenses" as car_title %}
+{% translate "From" as from_label %}
+{% translate "To" as to_label %}
 <h1>{{ car_title }}</h1>
 
 <div class="card" style="margin-bottom:14px">
@@ -30,19 +32,34 @@
   </form>
 </div>
 
-{% if per_vehicle %}
+<form id="car-filters" method="get" action="{% url 'car_list' %}" class="filter-note">
+  {% hidden_query exclude="pv_vehicle,pv_total" %}
+  <span class="muted">{% translate "Filter each column, then apply." %}</span>
+  <span class="row" style="gap:6px">
+    <button type="submit" class="btn sm">{% translate "Filter" %}</button>
+    <button type="button" class="btn sm ghost" data-clear-filters data-form="car-filters">{% translate "Clear filters" %}</button>
+  </span>
+</form>
+
 <div class="card" style="margin-bottom:14px">
   <h3 style="margin-top:0">{% translate "Total per vehicle" %}</h3>
   <table>
-    <thead><tr><th>{% translate "Vehicle" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+    <thead>
+      <tr><th>{% translate "Vehicle" %}</th><th>{% translate "Amount" %}</th></tr>
+      <tr class="filter-row">
+        <th><input type="text" name="pv_vehicle" form="car-filters" value="{{ request.GET.pv_vehicle }}" placeholder="{% translate 'Contains…' %}" aria-label="{% translate 'Vehicle' %}"></th>
+        <th><input type="text" name="pv_total" form="car-filters" value="{{ request.GET.pv_total }}" inputmode="numeric" placeholder="{% translate 'Amount' %}" aria-label="{% translate 'Amount' %}"></th>
+      </tr>
+    </thead>
     <tbody>
       {% for row in per_vehicle %}
-      <tr><td>{{ row.vehicle }}</td><td class="price">{{ row.total|money }}</td></tr>
+      <tr><td>{{ row.vehicle__name }}</td><td class="price">{{ row.total|money }}</td></tr>
+      {% empty %}
+      <tr><td colspan="2" class="muted">{% translate "No car expense for these filters." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
-{% endif %}
 
 <div class="card">
   <div class="row" style="justify-content: space-between; margin-bottom: 12px">
@@ -53,6 +70,34 @@
     <table>
       <thead>
         <tr><th>#</th><th>{% translate "Date" %}</th><th>{% translate "Time" %}</th><th>{% translate "Vehicle" %}</th><th>{% translate "Type" %}</th><th>{% translate "Description" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Odometer" %}</th><th></th></tr>
+        <tr class="filter-row">
+          <th><input type="text" name="f_id" form="car-filters" value="{{ request.GET.f_id }}" inputmode="numeric" placeholder="#" aria-label="#"></th>
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_date_input.html" with name="f_date_from" form="car-filters" label=from_label placeholder=from_label %}
+              {% include "includes/filter_date_input.html" with name="f_date_to" form="car-filters" label=to_label placeholder=to_label %}
+            </div>
+          </th>
+          <th>
+            <div class="filter-pair">
+              {% include "includes/filter_time_input.html" with name="f_time_from" form="car-filters" label=from_label %}
+              {% include "includes/filter_time_input.html" with name="f_time_to" form="car-filters" label=to_label %}
+            </div>
+          </th>
+          <th><input type="text" name="f_vehicle" form="car-filters" value="{{ request.GET.f_vehicle }}" placeholder="{% translate 'Contains…' %}" aria-label="{% translate 'Vehicle' %}"></th>
+          <th>
+            <select name="f_category" form="car-filters" aria-label="{% translate 'Type' %}">
+              <option value="">{% translate "All" %}</option>
+              {% for c in categories %}
+              <option value="{{ c.0 }}" {% if c.0 == request.GET.f_category %}selected{% endif %}>{{ c.1 }}</option>
+              {% endfor %}
+            </select>
+          </th>
+          <th><input type="text" name="f_item" form="car-filters" value="{{ request.GET.f_item }}" placeholder="{% translate 'Contains…' %}" aria-label="{% translate 'Description' %}"></th>
+          <th><input type="text" name="f_amount" form="car-filters" value="{{ request.GET.f_amount }}" inputmode="numeric" placeholder="{% translate 'Amount' %}" aria-label="{% translate 'Amount' %}"></th>
+          <th><input type="text" name="f_odometer" form="car-filters" value="{{ request.GET.f_odometer }}" inputmode="numeric" placeholder="{% translate 'Odometer' %}" aria-label="{% translate 'Odometer' %}"></th>
+          <th><button type="button" class="btn sm ghost" data-clear-filters data-form="car-filters" aria-label="{% translate 'Clear filters' %}">×</button></th>
+        </tr>
       </thead>
       <tbody>
         {% for ce in expenses %}

@@ -1,0 +1,43 @@
+/* Excel-like column filter rows, shared by every table. */
+.filter-row th {
+    padding: 4px 3px 7px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+}
+.filter-row input,
+.filter-row select {
+    width: 100%;
+    min-width: 78px;
+    padding: 5px 6px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.35;
+}
+.filter-row input:focus,
+.filter-row select:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: -1px;
+    background: var(--card);
+}
+.filter-row input::placeholder { color: var(--muted); opacity: .85; }
+.filter-pair { display: flex; flex-direction: column; gap: 4px; }
+.filter-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.filter-actions .btn { width: 100%; white-space: nowrap; }
+.filter-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 8px;
+}
+.filter-note .muted { font-size: 12px; }
+@media (max-width: 700px) {
+    .filter-row input, .filter-row select { min-width: 68px; font-size: 11px; }
+    .filter-row th { padding-inline: 2px; }
+}

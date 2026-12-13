@@ -1,0 +1,5 @@
+{% if LANG|slice:":2" == "en" %}
+<input type="date" name="{{ name }}" form="{{ form }}" class="form-control" dir="ltr" aria-label="{{ label }}" title="{{ label }}">
+{% else %}
+<input type="text" name="{{ name }}" form="{{ form }}" class="form-control jalali-input" data-jalali-datepicker="1" data-date-only="1" autocomplete="off" dir="ltr" inputmode="numeric" placeholder="{{ placeholder }}" aria-label="{{ label }}" title="{{ label }}">
+{% endif %}
