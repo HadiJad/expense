@@ -1,6 +1,9 @@
-/* Client-side filter rows for small/config tables that are not GET lists.
-   Server-side list pages use ordinary GET forms; this script only touches
-   tables explicitly marked with data-client-filter. */
+/* Table filters.
+   1) Client-side filter rows for small/config tables marked with
+      data-client-filter: values filter the rows instantly.
+   2) Server-side GET filter forms (form.filter-note / form[data-auto-filter]):
+      any field that receives a value submits the form automatically; text
+      fields are debounced, and there is no "Filter" button anywhere. */
 (function () {
   'use strict';
 
@@ -90,6 +93,137 @@
     );
   }
 
+  /* Server-side filter forms: apply automatically as soon as a field gets a
+     value (text fields are debounced while typing; selects and date/time
+     pickers submit immediately). No submit button is needed anywhere. */
+  var AUTO_DELAY = 600;
+  var FOCUS_KEY = 'hazine-auto-filter-focus';
+
+  function digits(text) {
+    return String(text || '')
+      .replace(/[۰-۹]/g, function (d) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); })
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+  }
+
+  /* Date/time fields submit only when the value is complete, so the page
+     does not reload in the middle of typing. */
+  function valueReady(el) {
+    var value = String(el.value || '').trim();
+    if (!value) return true;
+    if (el.hasAttribute('data-jalali-datepicker')) {
+      return /^\d{3,4}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{1,2}$/.test(digits(value));
+    }
+    if (el.getAttribute('data-clock') === '1') {
+      return /^\d{1,2}:\d{2}$/.test(digits(value));
+    }
+    return true;
+  }
+
+  function isRestorable(el) {
+    if (!el || el.tagName !== 'INPUT' || !el.name) return false;
+    if (el.hasAttribute('data-jalali-datepicker') || el.getAttribute('data-clock') === '1') {
+      return false; /* focusing these would open the calendar/clock */
+    }
+    var type = (el.type || 'text').toLowerCase();
+    return type === 'text' || type === 'search' || type === 'number' || type === 'tel';
+  }
+
+  function rememberFocus() {
+    var el = document.activeElement;
+    if (!isRestorable(el)) return;
+    try {
+      sessionStorage.setItem(FOCUS_KEY, JSON.stringify({
+        name: el.name,
+        start: el.selectionStart,
+        end: el.selectionEnd
+      }));
+    } catch (e) { /* browser private mode */ }
+  }
+
+  function restoreFocus() {
+    var raw = null;
+    try {
+      raw = sessionStorage.getItem(FOCUS_KEY);
+      if (raw) sessionStorage.removeItem(FOCUS_KEY);
+    } catch (e) { return; }
+    if (!raw) return;
+    var saved;
+    try { saved = JSON.parse(raw); } catch (e) { return; }
+    if (!saved || !saved.name) return;
+    var el = document.getElementsByName(saved.name)[0];
+    if (!isRestorable(el)) return;
+    el.focus({ preventScroll: false });
+    try {
+      if (typeof saved.start === 'number') el.setSelectionRange(saved.start, saved.end);
+    } catch (e) { /* type=number */ }
+  }
+
+  function setupAutoForm(form) {
+    if (form._autoFilterReady) return;
+    form._autoFilterReady = true;
+
+    var timer = null;
+    var submitting = false;
+
+    function submitNow() {
+      if (submitting) return;
+      var ready = true;
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || el.disabled) return;
+        if (!valueReady(el)) ready = false;
+      });
+      if (!ready) return;
+      submitting = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+      rememberFocus();
+      if (typeof form.requestSubmit === 'function') {
+        form.requestSubmit();
+      } else {
+        form.submit();
+      }
+    }
+
+    function schedule() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(submitNow, AUTO_DELAY);
+    }
+
+    function relevant(el) {
+      if (!el || !el.name || el.disabled) return false;
+      var tag = el.tagName;
+      if (tag === 'SELECT' || tag === 'TEXTAREA') return true;
+      if (tag !== 'INPUT') return false;
+      var type = (el.type || 'text').toLowerCase();
+      return ['text', 'search', 'number', 'date', 'time', 'tel', 'url', 'email']
+        .indexOf(type) !== -1;
+    }
+
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!relevant(el)) return;
+      var type = (el.type || 'text').toLowerCase();
+      if (el.tagName === 'SELECT' || type === 'date' || type === 'time') {
+        el.addEventListener('change', submitNow);
+        return;
+      }
+      el.addEventListener('input', function (event) {
+        if (event && event.isComposing) return; /* Persian IME composition */
+        schedule();
+      });
+      el.addEventListener('change', submitNow);
+      el.addEventListener('compositionend', schedule);
+    });
+
+    window.addEventListener('pageshow', function () { submitting = false; });
+  }
+
+  function initAutoForms() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('form.filter-note, form[data-auto-filter]'),
+      setupAutoForm
+    );
+    restoreFocus();
+  }
+
   /* Server-side filter forms: clear every column filter and re-submit while
      keeping period/sort parameters (hidden inputs stay untouched). */
   document.addEventListener('click', function (event) {
@@ -109,8 +243,13 @@
     form.submit();
   });
 
-  document.addEventListener('DOMContentLoaded', initAll);
+  function initAllForms() {
+    initAll();
+    initAutoForms();
+  }
+
+  document.addEventListener('DOMContentLoaded', initAllForms);
   if (window.htmx) {
-    document.addEventListener('htmx:afterSwap', initAll);
+    document.addEventListener('htmx:afterSwap', initAllForms);
   }
 })();

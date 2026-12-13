@@ -162,6 +162,41 @@ login (admin)    302
 /static/css/styles.css /static/js/dashboard_chart.js 200
 ```
 
+### فاز ۱۱ — فیلتر خودکار (حذف دکمهٔ فیلتر)
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 33 tests in 9.405s
+OK
+
+$ .venv/bin/python manage.py collectstatic --noinput
+2 static files copied; 143 post-processed.
+
+$ bash scripts/check_offline_assets.sh
+[OK]   No external asset references found.
+
+$ bash -n install.sh start.sh stop.sh restart.sh update.sh uninstall.sh
+SCRIPTS_OK
+```
+
+- دکمه‌های «فیلتر» و «اعمال فیلتر» از همهٔ صفحات حذف شدند؛ فقط «پاک‌کردن فیلترها»/× باقی ماند.
+- فرم‌های فیلتر GET (ستونی + بازه/دسته/خودرو) با `form.filter-note` / `data-auto-filter`:
+  هر فیلدی که مقدار بگیرد فرم را خودکار ارسال می‌کند.
+- فیلد متنی با debounce ۶۰۰ms؛ سلکت/تقویم/ساعت با `change` فوری.
+- فیلد تاریخ/ساعت فقط وقتی مقدار کامل شد ارسال می‌شود؛ فوکوس و مکان کرسر فیلد متنی
+  بعد از ریلود بازگردانده می‌شود تا تایپ قطع نشود.
+- ترجمهٔ جدید «فیلترها به‌صورت خودکار اعمال می‌شوند.» + کش سرویس‌ورکر `v14` و نسخه `1.2.4`.
+
+سرویس موقت روی پورت `8128`:
+```text
+login 302 | / /expenses/ /incomes/ /cars/ /invoices/upload/ /settings/ 200
+auto-apply hint on every filter page: yes
+submit filter buttons: 0
+static/js/table-filters.js: served with AUTO_DELAY/requestSubmit/data-auto-filter
+```
+
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
 - فقط نکتهٔ محیطی: PyPI در این محیط در دسترس نبود؛ بستهٔ wheel از کش/پروژه‌های محلی تکمیل شد.

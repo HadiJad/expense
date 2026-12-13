@@ -777,6 +777,9 @@ msgstr "شامل…"
 msgid "Filter each column, then apply."
 msgstr "هر ستون را فیلتر کنید، سپس اعمال."
 
+msgid "Filters apply automatically."
+msgstr "فیلترها به‌صورت خودکار اعمال می‌شوند."
+
 msgid "All incomes"
 msgstr "همهٔ درآمدها"
 

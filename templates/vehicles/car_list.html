@@ -8,7 +8,7 @@
 <h1>{{ car_title }}</h1>
 
 <div class="card" style="margin-bottom:14px">
-  <form method="get" action="{% url 'car_list' %}" class="fbar">
+  <form method="get" action="{% url 'car_list' %}" class="fbar" data-auto-filter>
     <select name="category">
       <option value="">{% translate "All types" %}</option>
       {% for c in categories %}
@@ -27,16 +27,14 @@
     <select name="m">
       {% for mo in months %}<option value="{{ mo.value }}" {% if mo.value == month %}selected{% endif %}>{{ mo.name }}</option>{% endfor %}
     </select>
-    <button type="submit" class="btn">{% translate "Apply filter" %}</button>
     <a href="{% url 'car_list' %}" class="btn ghost">{% translate "Clear" %}</a>
   </form>
 </div>
 
 <form id="car-filters" method="get" action="{% url 'car_list' %}" class="filter-note">
   {% hidden_query exclude="pv_vehicle,pv_total" %}
-  <span class="muted">{% translate "Filter each column, then apply." %}</span>
+  <span class="muted">{% translate "Filters apply automatically." %}</span>
   <span class="row" style="gap:6px">
-    <button type="submit" class="btn sm">{% translate "Filter" %}</button>
     <button type="button" class="btn sm ghost" data-clear-filters data-form="car-filters">{% translate "Clear filters" %}</button>
   </span>
 </form>

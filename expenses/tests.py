@@ -124,6 +124,22 @@ class ColumnFilterTests(TestCase):
         self.assertContains(resp, 'type="date"')
         self.assertNotContains(resp, 'data-jalali-datepicker="1"')
 
+    def test_filters_apply_automatically(self):
+        self.client.force_login(self.user)
+        pages = ["/expenses/", "/incomes/", "/cars/", "/", "/invoices/upload/"]
+        for url in pages:
+            with self.subTest(url=url):
+                resp = self.client.get(url)
+                self.assertContains(resp, "فیلترها به‌صورت خودکار اعمال می‌شوند.")
+                self.assertNotContains(
+                    resp, 'type="submit" class="btn sm">فیلتر</button>'
+                )
+                self.assertNotContains(
+                    resp, 'type="submit" class="btn">اعمال فیلتر</button>'
+                )
+        resp = self.client.get("/expenses/")
+        self.assertContains(resp, "data-auto-filter")
+
     def test_dashboard_has_no_income_form(self):
         self.client.force_login(self.user)
         resp = self.client.get("/")
