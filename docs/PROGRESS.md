@@ -151,6 +151,16 @@ $ bash scripts/check_offline_assets.sh
 - کارت‌های تنظیمات در نمایشگر بزرگ سه‌ستونه؛ کارت‌های یادآور حداقل ۲۵۰px.
 - نمودار داشبورد واکنش‌گرا شد (`viewBox` هم‌عرض کارت) تا متن محورها در عرض زیاد کشیده نشود.
 - نسخهٔ asset به `1.2.3` و کش سرویس‌ورکر به `v13` ارتقا یافت؛ فایل‌های فیلتر جدول به precache اضافه شدند.
+- فرم درآمد هم با همان چیدمان دوستونه/ساعت گردان فرم هزینه بازنویسی شد.
+
+سرویس موقت روی پورت `8127` (DEBUG=0، بدون دست‌زدن به سرویس 8002):
+```text
+login (admin)    302
+/health / /expenses/ /expenses/add/ /incomes/   200
+/cars/ /cars/add/ /vehicles/ /vehicles/add/     200
+/invoices/upload/ /settings/                    200
+/static/css/styles.css /static/js/dashboard_chart.js 200
+```
 
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
