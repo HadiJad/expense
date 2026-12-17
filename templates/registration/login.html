@@ -63,11 +63,6 @@
       </span>
     </div>
 
-    <div class="auth-intro">
-      <h1>{% translate "Welcome back" %}</h1>
-      <p class="muted">{% translate "Sign in to record your expenses and incomes." %}</p>
-    </div>
-
     <form class="card auth-card" method="post" action="{% url 'login' %}" novalidate>
       {% csrf_token %}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}

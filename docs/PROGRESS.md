@@ -312,6 +312,33 @@ RANGES_MATCH
   [OK]   Smoke test passed.
   ```
 
+### فاز ۱۴ — انتقال متن خوش‌آمدید از صفحهٔ ورود به داشبورد
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 49 tests in 13.015s
+OK
+
+$ .venv/bin/python manage.py collectstatic --noinput
+2 static files copied to 'staticfiles', 142 unmodified, 144 post-processed.
+
+$ bash scripts/check_offline_assets.sh
+[OK]   No external asset references found.
+```
+
+- عنوان «خوش آمدید» (`Welcome back`) و زیرعنوان «برای ثبت هزینه‌ها و درآمدها وارد شوید.»
+  (`Sign in to record your expenses and incomes.`) به‌طور کامل از `templates/registration/login.html`
+  حذف و به بالای `templates/dashboard/dashboard.html` (`.dashboard-welcome`) منتقل شدند.
+- کلاس `.auth-intro` از CSS حذف و استایل `.dashboard-welcome` جایگزین شد.
+- تست‌ها: `LoginPageTests` عدم وجود متن خوش‌آمدید در هر دو زبان را بررسی می‌کند و
+  `DashboardWelcomeTests` نمایش متن فارسی/انگلیسی در داشبورد را پوشش می‌دهد (مجموع ۴۹ تست).
+- نسخهٔ asset به `1.2.7` و کش سرویس‌ورکر به `v17` ارتقا یافت.
+
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
 - فقط نکتهٔ محیطی: PyPI در این محیط در دسترس نبود؛ بستهٔ wheel از کش/پروژه‌های محلی تکمیل شد.

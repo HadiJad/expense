@@ -6,6 +6,11 @@
 {% translate "From" as from_label %}
 {% translate "To" as to_label %}
 {% translate "Clear filters" as clear_label %}
+<div class="dashboard-welcome">
+  <h1>{% translate "Welcome back" %}</h1>
+  <p class="muted">{% translate "Sign in to record your expenses and incomes." %}</p>
+</div>
+
 <div class="row" style="justify-content: space-between; margin-bottom: 14px">
   <h1 style="margin: 0">{{ dash_title }}</h1>
   <small class="muted">{% translate "Today:" %} {{ today_jalali }}</small>

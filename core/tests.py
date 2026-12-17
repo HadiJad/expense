@@ -188,7 +188,7 @@ class LoginPageTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "نام کاربری خود را وارد کنید")
         self.assertContains(resp, "گذرواژهٔ خود را وارد کنید")
-        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertNotContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
         self.assertContains(resp, 'title="تغییر زبان"')
         self.assertContains(resp, "نمایش گذرواژه")
         self.assertContains(resp, "کلید Caps Lock روشن است.")
@@ -199,7 +199,7 @@ class LoginPageTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Enter your username")
         self.assertContains(resp, "Enter your password")
-        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertNotContains(resp, "Sign in to record your expenses and incomes.")
         self.assertContains(resp, 'title="Change language"')
         self.assertContains(resp, "Show password")
 
@@ -230,16 +230,42 @@ class LoginPageTests(TestCase):
         )
         self.assertEqual(resp.status_code, 302)
 
-    def test_login_page_has_no_clock_and_welcome_outside_card(self):
+    def test_login_page_has_no_clock_or_welcome_text(self):
         resp = self.client.get("/accounts/login/")
-        body = resp.content.decode()
         self.assertNotContains(resp, 'id="live-clock"')
         self.assertNotContains(resp, "header_clock.js")
-        intro = body.index('class="auth-intro"')
-        form = body.index('<form class="card auth-card"')
-        self.assertLess(intro, form)
-        self.assertIn("خوش آمدید", body[intro:form])
-        self.assertIn("برای ثبت هزینه‌ها و درآمدها وارد شوید.", body[intro:form])
+        self.assertNotContains(resp, 'class="auth-intro"')
+        self.assertNotContains(resp, "خوش آمدید")
+        self.assertNotContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertNotContains(resp, "Welcome back")
+        self.assertNotContains(resp, "Sign in to record your expenses and incomes.")
+
+        self.client.cookies["django_language"] = "en"
+        resp = self.client.get("/accounts/login/")
+        self.assertNotContains(resp, "خوش آمدید")
+        self.assertNotContains(resp, "Welcome back")
+
+
+class DashboardWelcomeTests(TestCase):
+    """متن خوش‌آمدید از صفحهٔ ورود به بالای داشبورد منتقل شده است."""
+
+    def setUp(self):
+        self.user = User.objects.create_user("dash-user", password="pw!!123")
+        self.client.force_login(self.user)
+
+    def test_dashboard_shows_persian_welcome_text(self):
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "خوش آمدید")
+        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, 'class="dashboard-welcome"')
+
+    def test_dashboard_shows_english_welcome_text(self):
+        self.client.cookies["django_language"] = "en"
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Welcome back")
+        self.assertContains(resp, "Sign in to record your expenses and incomes.")
 
 
 class GeoLanguageTests(TestCase):
@@ -248,14 +274,14 @@ class GeoLanguageTests(TestCase):
     def test_iran_ip_gets_persian_and_cookie_is_saved(self):
         resp = self.client.get("/accounts/login/", REMOTE_ADDR="2.144.0.1")
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, "نام کاربری خود را وارد کنید")
         self.assertEqual(self.client.cookies["django_language"].value, "fa")
         self.assertEqual(resp["Content-Language"], "fa")
 
     def test_foreign_ip_gets_english_and_cookie_is_saved(self):
         resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertContains(resp, "Enter your username")
         self.assertEqual(self.client.cookies["django_language"].value, "en")
         self.assertEqual(resp["Content-Language"], "en")
 
@@ -264,18 +290,18 @@ class GeoLanguageTests(TestCase):
             with self.subTest(address=address):
                 self.client.cookies.clear()
                 resp = self.client.get("/accounts/login/", REMOTE_ADDR=address)
-                self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+                self.assertContains(resp, "نام کاربری خود را وارد کنید")
                 self.assertEqual(self.client.cookies["django_language"].value, "fa")
 
     def test_explicit_cookie_overrides_ip_detection(self):
         self.client.cookies["django_language"] = "en"
         resp = self.client.get("/accounts/login/", REMOTE_ADDR="2.144.0.1")
-        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertContains(resp, "Enter your username")
         self.assertEqual(self.client.cookies["django_language"].value, "en")
 
         self.client.cookies["django_language"] = "fa"
         resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
-        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, "نام کاربری خود را وارد کنید")
         self.assertEqual(self.client.cookies["django_language"].value, "fa")
 
     def test_forwarded_for_is_ignored_unless_proxy_is_trusted(self):
@@ -284,7 +310,7 @@ class GeoLanguageTests(TestCase):
             REMOTE_ADDR="127.0.0.1",
             HTTP_X_FORWARDED_FOR="8.8.8.8",
         )
-        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, "نام کاربری خود را وارد کنید")
 
         self.client.cookies.clear()
         with override_settings(TRUST_PROXY=True):
@@ -293,19 +319,19 @@ class GeoLanguageTests(TestCase):
                 REMOTE_ADDR="127.0.0.1",
                 HTTP_X_FORWARDED_FOR="not-an-ip, 8.8.8.8, 2.144.0.1",
             )
-        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertContains(resp, "Enter your username")
         self.assertEqual(self.client.cookies["django_language"].value, "en")
 
     def test_missing_ranges_file_and_disabled_mode_fall_back_to_persian(self):
         with patch("core.geo._networks", return_value=((), (), (), ())):
             resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
-        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, "نام کاربری خود را وارد کنید")
         self.assertEqual(self.client.cookies["django_language"].value, "fa")
 
         self.client.cookies.clear()
         with override_settings(GEOIP_MODE="off"):
             resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
-        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, "نام کاربری خود را وارد کنید")
 
     def test_ranges_include_ipv4_and_ipv6(self):
         from core.geo import is_iran_ip
@@ -326,4 +352,4 @@ class GeoLanguageTests(TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(self.client.cookies["django_language"].value, "fa")
         page = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
-        self.assertContains(page, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(page, "نام کاربری خود را وارد کنید")

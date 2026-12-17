@@ -458,6 +458,8 @@ checklist, counts, date/time pickers and a clear-all button.
 - Login uses `core.forms.LoginForm` (localized labels, placeholders and concise
   error messages) on `/accounts/login/`; the template adds a brand header,
   password visibility toggle, Caps Lock hint and a session-timeout notice.
+  The welcome heading/subtitle are not shown on the login page; they were moved
+  to the top of the dashboard (`.dashboard-welcome`).
 - Logout is a **POST** form with CSRF; the header shows a logout icon.
 - `LoginRequiredMiddleware` protects all app pages by default. Public
   exceptions are login, health, the service worker, offline page and the
