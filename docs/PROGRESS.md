@@ -339,6 +339,43 @@ $ bash scripts/check_offline_assets.sh
   `DashboardWelcomeTests` نمایش متن فارسی/انگلیسی در داشبورد را پوشش می‌دهد (مجموع ۴۹ تست).
 - نسخهٔ asset به `1.2.7` و کش سرویس‌ورکر به `v17` ارتقا یافت.
 
+### فاز ۱۵ — حذف زیرعنوان، منوی پروفایل در هدر و نام کاربر در خوش‌آمدید
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 52 tests
+OK
+
+$ msgfmt -c -o locale/fa/LC_MESSAGES/django.mo locale/fa/LC_MESSAGES/django.po
+MO_OK
+```
+
+- زیرعنوان «برای ثبت هزینه‌ها و درآمدها وارد شوید.» از داشبورد حذف شد.
+- متن خوش‌آمدید داشبورد با نام کاربر نمایش داده می‌شود: فارسی «نام کاربر، خوش آمدید»
+  و انگلیسی `Welcome back, <name>` (نام کامل در صورت وجود، وگرنه نام کاربری).
+- آیکن پروفایل در هدر کنار آیکن زبان اضافه شد؛ با کلیک، زیرمنوی کشویی شامل
+  نام کاربر و دکمهٔ خروج (POST + CSRF) باز می‌شود. `static/js/profile_menu.js`
+  موقعیت منو را با `position: fixed` تنظیم می‌کند تا در نوار افقی بریده نشود و با
+  کلیک بیرون / Escape / اسکرول بسته می‌شود.
+- کلیدهای ترجمهٔ جدید `Profile` و `Welcome back, %(name)s` به کاتالوگ فارسی اضافه و
+  `django.mo` دوباره کامپایل شد.
+- نسخهٔ asset به `1.2.8` و کش سرویس‌ورکر به `v18` (با `profile_menu.js` در precache)
+  ارتقا یافت.
+- تست‌ها: ۵۲ تست شامل بررسی نام کاربر در خوش‌آمدید فارسی/انگلیسی/نام کامل، حذف
+  زیرعنوان، جایگاه آیکن پروفایل کنار آیکن زبان، وجود زیرمنو/خروج و برچسب‌های انگلیسی.
+- تست HTTP واقعی روی پورت موقت `8133` (با ورود `admin`):
+  ```text
+  health: {"status": "ok"}
+  welcome_with_username: yes / subtitle_removed: yes
+  profile_toggle: yes / profile_dropdown: yes / profile_logout: yes / logout_post_action: yes
+  profile_menu_js: 200 / service-worker: v18 + profile_menu.js / theme.css profile styles: yes
+  ```
+
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
 - فقط نکتهٔ محیطی: PyPI در این محیط در دسترس نبود؛ بستهٔ wheel از کش/پروژه‌های محلی تکمیل شد.

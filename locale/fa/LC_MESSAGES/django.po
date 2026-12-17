@@ -378,6 +378,9 @@ msgstr "ورود"
 msgid "Logout"
 msgstr "خروج"
 
+msgid "Profile"
+msgstr "پروفایل"
+
 msgid "Main menu"
 msgstr "منوی اصلی"
 
@@ -822,6 +825,9 @@ msgstr "این حساب غیرفعال است؛ با مدیر سامانه تم�
 
 msgid "Welcome back"
 msgstr "خوش آمدید"
+
+msgid "Welcome back, %(name)s"
+msgstr "%(name)s، خوش آمدید"
 
 msgid "Sign in to record your expenses and incomes."
 msgstr "برای ثبت هزینه‌ها و درآمدها وارد شوید."

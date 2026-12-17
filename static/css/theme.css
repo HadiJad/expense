@@ -139,4 +139,67 @@ html[dir="ltr"] input[dir="ltr"] { text-align: left; }
 html[data-theme="dark"] .icon-theme .icon-sun { display: block; }
 html[data-theme="dark"] .icon-theme .icon-moon { display: none; }
 
-.logout-form { margin: 0; display: inline-flex; }
+/* منوی پروفایل — کنار آیکن زبان؛ dropdown با position:fixed از JS */
+.profile-menu-wrap { position: relative; display: inline-flex; }
+.profile-btn { min-width: 34px; }
+.profile-dropdown {
+  position: fixed;
+  z-index: 1000;
+  min-width: 220px;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
+.profile-dropdown-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), #6d28d9);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+}
+.profile-identity { display: flex; flex-direction: column; min-width: 0; line-height: 1.45; }
+.profile-name {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-caption { color: var(--muted); font-size: 11.5px; }
+.profile-logout-form { margin: 0; }
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--red);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: start;
+}
+.profile-menu-item:hover { background: var(--danger-bg); }
+.profile-menu-item svg { width: 16px; height: 16px; flex: 0 0 auto; }

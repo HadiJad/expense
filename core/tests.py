@@ -253,19 +253,51 @@ class DashboardWelcomeTests(TestCase):
         self.user = User.objects.create_user("dash-user", password="pw!!123")
         self.client.force_login(self.user)
 
-    def test_dashboard_shows_persian_welcome_text(self):
+    def test_dashboard_shows_persian_welcome_text_with_username(self):
         resp = self.client.get("/")
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "خوش آمدید")
-        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertContains(resp, "dash-user، خوش آمدید")
+        self.assertNotContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
         self.assertContains(resp, 'class="dashboard-welcome"')
 
-    def test_dashboard_shows_english_welcome_text(self):
+    def test_dashboard_shows_english_welcome_text_with_username(self):
         self.client.cookies["django_language"] = "en"
         resp = self.client.get("/")
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Welcome back")
-        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertContains(resp, "Welcome back, dash-user")
+        self.assertNotContains(resp, "Sign in to record your expenses and incomes.")
+
+    def test_dashboard_uses_full_name_when_available(self):
+        self.user.first_name = "هادی"
+        self.user.save()
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "هادی، خوش آمدید")
+
+    def test_header_profile_menu_sits_next_to_language_toggle(self):
+        resp = self.client.get("/")
+        body = resp.content.decode()
+        self.assertEqual(resp.status_code, 200)
+        lang_pos = body.index('id="lang-toggle"')
+        profile_pos = body.index('id="profile-menu-toggle"')
+        theme_pos = body.index('id="theme-toggle"')
+        self.assertLess(lang_pos, profile_pos)
+        self.assertLess(profile_pos, theme_pos)
+        self.assertContains(resp, 'id="profile-menu"')
+        self.assertContains(resp, 'action="/accounts/logout/"')
+        self.assertContains(resp, 'class="profile-menu-item"')
+        self.assertContains(resp, "dash-user")
+        self.assertContains(resp, "پروفایل")
+        self.assertContains(resp, "خروج")
+        self.assertNotContains(resp, 'class="logout-form"')
+
+    def test_header_profile_menu_english_labels(self):
+        self.client.cookies["django_language"] = "en"
+        resp = self.client.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Profile")
+        self.assertContains(resp, "Logout")
+        self.assertContains(resp, "dash-user")
 
 
 class GeoLanguageTests(TestCase):

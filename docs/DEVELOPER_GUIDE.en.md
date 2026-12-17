@@ -27,7 +27,7 @@ shell for offline viewing.
 - FA/EN language switch, RTL/LTR, localized digits and calendars.
 - Light/dark theme, live header clock on all pages.
 - Service worker/PWA shell, manifest and offline page.
-- 15-minute idle timeout (server-side) and logout icon in the header.
+- 15-minute idle timeout (server-side) and header profile menu (user name + logout).
 - Operational scripts: install/start/stop/restart/update/uninstall.
 - Production mode with gunicorn + WhiteNoise on port **8002**.
 
@@ -240,6 +240,7 @@ Key files:
 | `static/js/clock_picker.js` | circular time picker |
 | `static/js/header_clock.js` | live header clock |
 | `static/js/theme.js` | light/dark theme toggle |
+| `static/js/profile_menu.js` | header profile dropdown (user name + logout) |
 | `static/service_worker.js` | PWA cache (bump `CACHE_VERSION` on deploy) |
 
 ---
@@ -458,9 +459,12 @@ checklist, counts, date/time pickers and a clear-all button.
 - Login uses `core.forms.LoginForm` (localized labels, placeholders and concise
   error messages) on `/accounts/login/`; the template adds a brand header,
   password visibility toggle, Caps Lock hint and a session-timeout notice.
-  The welcome heading/subtitle are not shown on the login page; they were moved
-  to the top of the dashboard (`.dashboard-welcome`).
-- Logout is a **POST** form with CSRF; the header shows a logout icon.
+  The welcome text is not shown on the login page; it appears at the top of the
+  dashboard (`.dashboard-welcome`) as "user name, welcome back" and the old
+  subtitle "Sign in to record your expenses and incomes." was removed.
+- Logout is a **POST** form with CSRF inside the header profile dropdown (next
+  to the language toggle); the menu shows the user name (full name or username)
+  and the logout action, and closes on outside click, Escape or scroll.
 - `LoginRequiredMiddleware` protects all app pages by default. Public
   exceptions are login, health, the service worker, offline page and the
   language toggle.

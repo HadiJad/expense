@@ -6,9 +6,9 @@
 {% translate "From" as from_label %}
 {% translate "To" as to_label %}
 {% translate "Clear filters" as clear_label %}
+{% firstof user.get_full_name user.username as profile_name %}
 <div class="dashboard-welcome">
-  <h1>{% translate "Welcome back" %}</h1>
-  <p class="muted">{% translate "Sign in to record your expenses and incomes." %}</p>
+  <h1>{% blocktranslate with name=profile_name %}Welcome back, {{ name }}{% endblocktranslate %}</h1>
 </div>
 
 <div class="row" style="justify-content: space-between; margin-bottom: 14px">
