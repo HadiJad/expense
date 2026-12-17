@@ -376,6 +376,39 @@ MO_OK
   profile_menu_js: 200 / service-worker: v18 + profile_menu.js / theme.css profile styles: yes
   ```
 
+### فاز ۱۶ — بازبینی و راستی‌آزمایی زبان خودکار بر اساس IP (R-15)
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 53 tests in 15.234s
+OK
+
+$ .venv/bin/python manage.py collectstatic --noinput
+0 static files copied to 'staticfiles', 145 unmodified, 145 post-processed.
+
+$ bash scripts/check_offline_assets.sh
+[OK]   No external asset references found.
+```
+
+- پیاده‌سازی R-15 از قبل در `core/geo.py`، `GeoLanguageFallbackMiddleware` و
+  `data/ir_ip_ranges.txt` موجود و فعال است؛ در این فاز مسیر واقعی «بار کردن ریشهٔ
+  سایت و ریدایرکت به ورود» نیز تست شد (`test_first_visit_to_root_redirects_with_geo_language`).
+- تست HTTP واقعی روی پورت موقت `8134` با `TRUST_PROXY=1` (بدون کوکی اولیه):
+  ```text
+  health: {"status": "ok"}
+  iran_ip_login: fa / iran_ip_cookie: fa / iran_ip_lang_header: fa
+  foreign_ip_login: en / foreign_ip_cookie: en / foreign_ip_lang_header: en
+  iran_ipv6_login: fa / private_local_ip_login: fa / explicit_cookie_wins: en
+  ```
+- سرویس پروداکشن `8002` فعال و سالم است (`/health` → `{"status":"ok"}`،
+  سرویس‌ورکر `v18`) و کد تشخیص IP را دارد؛ برای اعمال آخرین مستندات/تست‌ها
+  کافی است `sudo ./update.sh` اجرا شود.
+
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
 - فقط نکتهٔ محیطی: PyPI در این محیط در دسترس نبود؛ بستهٔ wheel از کش/پروژه‌های محلی تکمیل شد.

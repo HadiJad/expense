@@ -317,6 +317,20 @@ class GeoLanguageTests(TestCase):
         self.assertEqual(self.client.cookies["django_language"].value, "en")
         self.assertEqual(resp["Content-Language"], "en")
 
+    def test_first_visit_to_root_redirects_with_geo_language(self):
+        # Loading the site root while logged out redirects to login; the
+        # chosen IP language must survive the redirect and apply to the page.
+        resp = self.client.get("/", REMOTE_ADDR="2.144.0.1", follow=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self.client.cookies["django_language"].value, "fa")
+        self.assertContains(resp, "نام کاربری خود را وارد کنید")
+
+        self.client.cookies.clear()
+        resp = self.client.get("/", REMOTE_ADDR="8.8.8.8", follow=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self.client.cookies["django_language"].value, "en")
+        self.assertContains(resp, "Enter your username")
+
     def test_private_and_loopback_ips_get_persian(self):
         for address in ("192.168.1.50", "10.0.0.7", "127.0.0.1", "::1"):
             with self.subTest(address=address):
