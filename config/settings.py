@@ -81,8 +81,8 @@ MIDDLEWARE += [
     "django.contrib.sessions.middleware.SessionMiddleware",
     # fa/en switch through the django_language cookie.
     "django.middleware.locale.LocaleMiddleware",
-    # Without a language cookie, default to Persian (ignore browser header).
-    "core.middleware.ForceDefaultLanguageMiddleware",
+    # Without a language cookie, pick Persian/English from the visitor IP.
+    "core.middleware.GeoLanguageFallbackMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -132,6 +132,12 @@ LANGUAGES = [
 LOCALE_PATHS = [BASE_DIR / "locale"]
 LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
 
+# First-visit language detection (no network calls): "local" uses the bundled
+# Iranian CIDR list; "off" always uses LANGUAGE_CODE.
+GEOIP_MODE = os.environ.get("GEOIP_MODE", "local").strip().lower()
+# Only trust X-Forwarded-For when the app is behind a reverse proxy.
+TRUST_PROXY = os.environ.get("TRUST_PROXY", "0").strip().lower() in ("1", "true", "yes")
+
 TIME_ZONE = os.environ.get("SITE_TIMEZONE", "Asia/Tehran")
 USE_I18N = True
 USE_TZ = True
@@ -147,7 +153,7 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
 # Cache-busting for ?v= links in templates.
-APP_VERSION = os.environ.get("APP_VERSION", "1.2.5")
+APP_VERSION = os.environ.get("APP_VERSION", "1.2.6")
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

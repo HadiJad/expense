@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_not_required, login_required
 from django.db import connection
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
 from django.views.static import serve
@@ -55,8 +56,12 @@ def language_toggle(request):
     LANGUAGE_COOKIE_NAME ذخیره می‌کند (LocaleMiddleware از همین کوکی
     می‌خواند). بازگشت به همان صفحهٔ قبلی (next یا referer).
     """
-    current = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME, "fa")
-    next_lang = "en" if (current or "fa").startswith("fa") else "fa"
+    current = (
+        translation.get_language()
+        or getattr(request, "LANGUAGE_CODE", None)
+        or settings.LANGUAGE_CODE
+    )
+    next_lang = "en" if (current or settings.LANGUAGE_CODE).startswith("fa") else "fa"
     response = redirect("/")
     target = request.GET.get("next") or request.META.get("HTTP_REFERER") or "/"
     if url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):

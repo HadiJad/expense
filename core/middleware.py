@@ -8,17 +8,49 @@ from django.shortcuts import redirect
 from django.utils import timezone, translation
 
 
-class ForceDefaultLanguageMiddleware:
-    """Activate the site default language when no language cookie is set."""
+def _set_language_cookie(response, language):
+    """Persist the language choice with the standard Django cookie options."""
+    response.set_cookie(
+        settings.LANGUAGE_COOKIE_NAME,
+        language,
+        max_age=settings.LANGUAGE_COOKIE_AGE,
+        path=settings.LANGUAGE_COOKIE_PATH,
+        domain=settings.LANGUAGE_COOKIE_DOMAIN,
+        secure=settings.LANGUAGE_COOKIE_SECURE,
+        httponly=settings.LANGUAGE_COOKIE_HTTPONLY,
+        samesite=settings.LANGUAGE_COOKIE_SAMESITE,
+    )
+
+
+class GeoLanguageFallbackMiddleware:
+    """Choose the first-visit language from the visitor IP.
+
+    An explicit language cookie always wins (LocaleMiddleware already
+    activated it). Without a cookie, Iranian and local/LAN addresses get the
+    site default (Persian) and public non-Iranian addresses get English.
+    No network request is made on the request path. The chosen language is
+    stored in the standard language cookie so later requests skip the lookup.
+    """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
+        chosen = None
         if not request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME):
-            translation.activate(settings.LANGUAGE_CODE)
-            request.LANGUAGE_CODE = settings.LANGUAGE_CODE
-        return self.get_response(request)
+            from core.geo import language_for_request
+
+            chosen = language_for_request(request)
+            translation.activate(chosen)
+            request.LANGUAGE_CODE = chosen
+
+        response = self.get_response(request)
+
+        # Do not overwrite an explicit cookie written by the view (for example
+        # the language toggle when it is opened as the very first request).
+        if chosen and settings.LANGUAGE_COOKIE_NAME not in response.cookies:
+            _set_language_cookie(response, chosen)
+        return response
 
 
 class IdleTimeoutMiddleware:

@@ -174,13 +174,21 @@ to the public internet without HTTPS and a reverse proxy.
 ./start.sh                     # start and wait for /health
 ./stop.sh                      # graceful stop (--force for SIGKILL)
 ./restart.sh                   # restart and health check
-./update.sh                    # backup, git pull, migrate, collectstatic, restart
+./update.sh                    # backup, pull latest GitHub commit, migrate, collectstatic, restart
 ./uninstall.sh --yes           # remove app + service (see below)
 ./scripts/smoke_test.sh        # health, login page, static files, login flow
 ```
 
-`update.sh` creates `backups/YYYYmmdd-HHMMSS/` with the database and media,
-keeps the last five backups, and supports `--no-backup` / `--no-pull`.
+`update.sh` (run with `sudo` for a systemd install) first verifies that
+`.env`, `db.sqlite3` (`-wal/-shm` too), `media/`, `logs/` and `backups/` are
+git-ignored and untracked, then creates `backups/YYYYmmdd-HHMMSS/` using the
+SQLite online backup API plus media and `.env`. It refuses to continue when
+tracked files have local edits or when the local branch has diverged from
+`origin`, and never resets, force-pushes or rebases. It then fetches `origin`,
+fast-forwards with `git merge --ff-only`, installs dependencies offline-first,
+stops the service, runs migrations and collectstatic, restarts the service and
+checks `/health`. The last five successful backups are kept. Options:
+`--branch`, `--no-backup`, `--no-pull`, `--rebuild-venv`, `--reset-admin`.
 
 `uninstall.sh`:
 
@@ -198,15 +206,16 @@ keeps the last five backups, and supports `--no-backup` / `--no-pull`.
 ```text
 expense/
 ├── config/                  Django project settings, URLs, WSGI
-├── core/                    Jalali helpers, widgets, middleware, health,
-│                            protected media, template tags
+├── core/                    Jalali helpers, geo (Iran IP lookup), widgets,
+│                            middleware, health, protected media, template tags
+├── data/                    ir_ip_ranges.txt (offline Iran CIDRs)
 ├── expenses/                Category, Expense, Income, Invoice, OCR
 ├── vehicles/                Vehicle, CarExpense, maintenance schedules
 ├── dashboard/               Dashboard, chart, reminders API, settings
 ├── templates/               base.html, login, app pages, partials, admin
 ├── static/                  css/, js/, icons/, manifest, service_worker
 ├── locale/fa/               Persian gettext catalogue (.po/.mo)
-├── scripts/                 build_wheels, offline check, smoke test, common
+├── scripts/                 build_wheels, offline check, smoke test, update_ir_ranges.py, common
 ├── docs/                    this guide, Persian guide, progress log
 ├── wheels/                  offline wheels (if committed/downloaded)
 ├── install.sh start.sh stop.sh restart.sh update.sh uninstall.sh
@@ -250,7 +259,8 @@ Settings are read from `.env` in the project root. The loader is built into
 | `SITE_TIMEZONE` | `Asia/Tehran` | Django `TIME_ZONE` |
 | `IDLE_TIMEOUT_SECONDS` | `900` | server-side idle logout |
 | `HTTPS` | `0` | enables secure cookies, HSTS, SSL redirect |
-| `TRUST_PROXY` | `0` | reserved for proxy-aware IP handling |
+| `TRUST_PROXY` | `0` | when `1`, the first valid `X-Forwarded-For` IP is used for country lookup |
+| `GEOIP_MODE` | `local` | `local` = bundled CIDR lookup; `off` = always use the default language |
 | `ADMIN_USERNAME` | `admin` | used by `ensure_admin` |
 | `ADMIN_PASSWORD` | `admin+123456` | used by `ensure_admin` |
 | `ADMIN_EMAIL` | `admin@example.com` | used by `ensure_admin` |
@@ -269,7 +279,7 @@ and input concern.
 SecurityMiddleware
 SessionMiddleware
 LocaleMiddleware              -> reads django_language cookie
-ForceDefaultLanguageMiddleware-> fa when no cookie
+GeoLanguageFallbackMiddleware-> no cookie: Iran/private IP fa, else en; stored in cookie
 Common / CSRF
 AuthenticationMiddleware
 LoginRequiredMiddleware
@@ -325,6 +335,13 @@ Invoice conversion is idempotent and runs in a transaction.
   injected from the server, not hardcoded.
 - The language switch is `core.views.language_toggle`, which flips the
   `django_language` cookie and redirects back to the current page.
+- On the first visit (no cookie), language is chosen from the visitor IP and
+  stored in the standard cookie: public Iranian or private/loopback IPs → `fa`;
+  public non-Iranian IPs → `en`; errors/missing file → `fa`. No network request
+  is made on the request path; `data/ir_ip_ranges.txt` is parsed and cached in
+  memory. `TRUST_PROXY=1` enables `X-Forwarded-For` (first valid IP). An explicit
+  user choice (existing cookie) always wins. Refresh the list optionally/online
+  with `python3 scripts/update_ir_ranges.py`.
 - Persian translations live in `locale/fa/LC_MESSAGES/django.po` and `.mo`.
   The `.mo` file is committed so offline installs do not need `gettext`.
 - Adding a string: wrap it with `{% translate "..." %}` or `gettext`, add the

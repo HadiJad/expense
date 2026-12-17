@@ -35,10 +35,11 @@ SMOKE_USER="$SMOKE_USER" SMOKE_PASS="$SMOKE_PASS" "$VENV_PY" "$APP_DIR/manage.py
 import os
 from django.test import Client
 c = Client()
-assert c.get('/accounts/login/').status_code == 200
-r = c.post('/accounts/login/', {'username': os.environ['SMOKE_USER'], 'password': os.environ['SMOKE_PASS']})
+host = {'HTTP_HOST': '127.0.0.1'}
+assert c.get('/accounts/login/', **host).status_code == 200
+r = c.post('/accounts/login/', {'username': os.environ['SMOKE_USER'], 'password': os.environ['SMOKE_PASS']}, **host)
 assert r.status_code in (302, 303), r.status_code
-assert c.get('/').status_code == 200
+assert c.get('/', **host).status_code == 200
 " >/dev/null
 log_ok "Login flow and dashboard are working."
 log_ok "Smoke test passed."

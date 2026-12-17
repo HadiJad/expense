@@ -21,12 +21,7 @@
   <link rel="icon" href="/static/icons/icon-192.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/styles.css?v={{ APP_VERSION }}">
   <link rel="stylesheet" href="/static/css/theme.css?v={{ APP_VERSION }}">
-  <link rel="stylesheet" href="/static/css/jalali_picker.css?v={{ APP_VERSION }}">
-  <link rel="stylesheet" href="/static/css/clock_picker.css?v={{ APP_VERSION }}">
   <script src="/static/js/theme.js" defer></script>
-  <script src="/static/js/jalali_picker.js?v={{ APP_VERSION }}" defer></script>
-  <script src="/static/js/clock_picker.js?v={{ APP_VERSION }}" defer></script>
-  <script src="/static/js/header_clock.js?v={{ APP_VERSION }}" defer></script>
   <script src="/static/js/login.js?v={{ APP_VERSION }}" defer></script>
 </head>
 <body class="auth-wrap auth-page">
@@ -68,23 +63,14 @@
       </span>
     </div>
 
-    <div class="clock-pill auth-clock" id="live-clock" title="{% translate 'Today' %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
-      </svg>
-      <span class="clock-date" id="clock-date">…</span>
-      <span class="clock-dash">·</span>
-      <span class="clock-time" id="clock-time">…</span>
+    <div class="auth-intro">
+      <h1>{% translate "Welcome back" %}</h1>
+      <p class="muted">{% translate "Sign in to record your expenses and incomes." %}</p>
     </div>
 
     <form class="card auth-card" method="post" action="{% url 'login' %}" novalidate>
       {% csrf_token %}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-
-      <div class="auth-head">
-        <h1>{% translate "Welcome back" %}</h1>
-        <p class="muted">{% translate "Sign in to record your expenses and incomes." %}</p>
-      </div>
 
       {% if request.GET.timeout %}
       <div class="alert info auth-alert" role="status">

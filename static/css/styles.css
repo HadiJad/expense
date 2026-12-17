@@ -357,12 +357,6 @@ dialog.vehicle-dialog::backdrop { background: rgba(0, 0, 0, .45); }
   gap: 12px;
   width: 100%;
 }
-.auth-clock {
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-}
 
 @media (max-width: 700px) {
   :root { --page-pad: 12px; }
@@ -415,9 +409,9 @@ dialog.vehicle-dialog::backdrop { background: rgba(0, 0, 0, .45); }
   box-shadow: 0 12px 32px rgba(23, 28, 40, .09);
 }
 html[data-theme="dark"] .auth-card { box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
-.auth-head { margin-bottom: 14px; }
-.auth-head h1 { margin: 0 0 4px; font-size: 20px; }
-.auth-head p { margin: 0; font-size: 13px; }
+.auth-intro { text-align: center; margin: 2px 0 0; }
+.auth-intro h1 { margin: 0 0 4px; font-size: 21px; }
+.auth-intro p { margin: 0; font-size: 13px; }
 .auth-alert { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.7; }
 .auth-alert svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; }
 .auth-field { position: relative; }

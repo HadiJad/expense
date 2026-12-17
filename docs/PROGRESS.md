@@ -1,6 +1,6 @@
 # PROGRESS — وضعیت اجرای TASK.md
 
-> هر ادعا باید شاهد واقعی (دستور + خروجی) داشته باشد. آخرین به‌روزرسانی: 2026-12-13.
+> هر ادعا باید شاهد واقعی (دستور + خروجی) داشته باشد. آخرین به‌روزرسانی: 2026-12-17.
 
 ## Baseline (فاز ۰)
 - تاریخ: 2026-12-12
@@ -17,7 +17,7 @@
 ## چک‌لیست فازها
 - [x] فاز ۰ — Audit
 - [x] فاز ۱ — Config و Production (`.env`، WhiteNoise، gunicorn، media محافظت‌شده)
-- [~] فاز ۲ — تم/زبان/ساعت/سشن/خروج انجام شد؛ GeoIP پیش‌فرض باقی مانده
+- [x] فاز ۲ — تم/زبان/ساعت/سشن/خروج + تشخیص زبان پیش‌فرض از IP محلی (R-15)
 - [~] فاز ۳ — تقویم زبان‌آگاه (جلالی/میلادی) + پیکر ساعت انجام شد؛ پنل ترکیبی date+time باقی مانده
 - [x] فاز ۴ — فیلتر ستونی Excel-like سمت سرور روی همهٔ جداول
 - [x] فاز ۵ — آفلاین/Asset (بررسی asset خارجی + بستهٔ کامل wheel)
@@ -238,6 +238,80 @@ POST ورود درست (admin)       302  سپس / 200
 /service-worker.js           200  شامل v15 و login.js
 ```
 
+### فاز ۱۳ — به‌روزرسانی ایمن از GitHub، زبان خودکار بر اساس IP و بازطراحی ورود
+```text
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ .venv/bin/python manage.py test --verbosity=1
+Ran 47 tests in 13.934s
+OK
+
+$ .venv/bin/python manage.py collectstatic --noinput
+2 static files copied to 'staticfiles', 142 unmodified, 144 post-processed.
+
+$ bash scripts/check_offline_assets.sh
+[OK]   No external asset references found.
+
+$ for f in install.sh start.sh stop.sh restart.sh update.sh uninstall.sh scripts/*.sh; do bash -n "$f"; done
+SCRIPTS_OK
+
+$ .venv/bin/python -m py_compile core/geo.py scripts/update_ir_ranges.py
+PY_COMPILE_OK
+
+$ .venv/bin/python scripts/update_ir_ranges.py --url file:///tmp/.../delegated-ripencc-latest --output /tmp/opencode/ir_test.txt
+[OK] Updated /tmp/opencode/ir_test.txt with 2551 ranges (1972 IPv4, 579 IPv6).
+RANGES_MATCH
+```
+
+- **به‌روزرسانی ایمن `update.sh`**:
+  - بررسی ignore/untracked بودن `.env`، `db.sqlite3` (و `-wal/-shm`)، `media/`،
+    `logs/` و `backups/`؛ رد فایل‌های tracked تغییرمحلی‌خورده و branch واگرا.
+  - backup آنلاین SQLite + `media/` + `.env` در `backups/YYYYmmdd-HHMMSS/`؛
+    هیچ reset/force-push/rebase؛ فقط `git merge --ff-only`.
+  - توقف سرویس پیش از migration، نصب offline-first، collectstatic، restart و `/health`.
+  - تست واقعی در کپی موقت با remote محلی روی پورت `8130`:
+    ```text
+    UPDATE_RC=0
+    VENV_STILL_PRESENT / REVISION_UPDATED / HEAD_MATCHES_ORIGIN
+    ENV_UNCHANGED / MEDIA_UNCHANGED / DB_DATA_PRESERVED
+    BACKUP_DB_OK / BACKUP_MEDIA_OK / BACKUP_ENV_OK
+    {"status": "ok"} / LOGIN_FA_OK / LOGIN_INTRO_OK / LOGIN_NO_CLOCK_OK / SW_V16_OK
+    ```
+  - تست رد تغییر محلی tracked: `DIRTY_RC=1`، `DIRTY_REFUSED`، `LOCAL_EDIT_PRESERVED`.
+- **زبان خودکار بر اساس IP (R-15)**:
+  - `core/geo.py` فهرست محلی `data/ir_ip_ranges.txt` (۲۵۵۱ محدودهٔ IPv4/IPv6) را
+    یک‌بار parse و در حافظه cache می‌کند؛ بدون هیچ درخواست شبکه‌ای در مسیر request.
+  - `GeoLanguageFallbackMiddleware` فقط بدون کوکی زبان عمل می‌کند، زبان انتخابی را
+    در کوکی `django_language` ذخیره می‌کند و هرگز انتخاب صریح کاربر را override نمی‌کند.
+  - `TRUST_PROXY=1` برای خواندن اولین IP معتبر `X-Forwarded-For`؛ `GEOIP_MODE=off`
+    برای غیرفعال‌سازی؛ نبود/خطای فایل و IP خصوصی/loopback → `fa`.
+  - `scripts/update_ir_ranges.py` برای به‌روزرسانی اختیاری/آنلاین فهرست.
+  - تست HTTP واقعی روی پورت `8131` با `TRUST_PROXY=1`:
+    ```text
+    health: {"status": "ok"}
+    local_ip: fa
+    iran_ip: fa / iran_cookie: fa
+    foreign_ip: en / foreign_cookie: en
+    explicit_cookie_wins: en
+    login.js: 200 / service-worker: v16 / welcome_outside_card: yes
+    ```
+- **صفحهٔ ورود**: حذف ساعت زنده و اسکریپت‌های clock از صفحهٔ ورود؛ عنوان
+  «خوش آمدید» و زیرعنوان به بیرون از کادر ورود (`.auth-intro`) منتقل شدند.
+- **سرویس‌ورکر/نسخه**: `APP_VERSION=1.2.6`، `CACHE_VERSION=v16`.
+- **smoke test**: `scripts/smoke_test.sh` برای `ALLOWED_HOSTS` پروداکشن
+  (`HTTP_HOST=127.0.0.1`) اصلاح شد؛ اجرای موفق روی پورت موقت `8130`:
+  ```text
+  [OK]   Health endpoint is OK.
+  [OK]   Login page is reachable.
+  [OK]   Static files are served.
+  [OK]   Login flow and dashboard are working.
+  [OK]   Smoke test passed.
+  ```
+
 ## موانع (Blockers)
 - هیچ مانع فعالی نیست.
 - فقط نکتهٔ محیطی: PyPI در این محیط در دسترس نبود؛ بستهٔ wheel از کش/پروژه‌های محلی تکمیل شد.
@@ -246,5 +320,4 @@ POST ورود درست (admin)       302  سپس / 200
 - بستهٔ `wheels/` برای CPython 3.14 روی Linux x86_64 کامل است. برای Python/معماری دیگر
   باید با `scripts/build_wheels.sh` یا `pip download --platform ...` بازسازی شود.
 - `/service-worker.js` فقط GET را می‌پذیرد؛ HEAD طبق `require_GET` پاسخ 405 می‌دهد (رفتار عمدی).
-- باقی‌ماندهٔ نقشهٔ راه: فیلتر ستونی Excel، picker واحد HandyControl-style،
-  زبان پیش‌فرض بر اساس IP.
+- باقی‌ماندهٔ نقشهٔ راه: فیلتر ستونی Excel، picker واحد HandyControl-style.

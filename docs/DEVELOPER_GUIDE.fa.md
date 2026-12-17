@@ -161,12 +161,12 @@ sudo ./install.sh
 ./start.sh                     # شروع و انتظار برای /health
 ./stop.sh                      # توقف graceful (--force برای SIGKILL)
 ./restart.sh                   # ری‌استارت و بررسی سلامت
-./update.sh                    # backup، git pull، migrate، collectstatic، restart
+./update.sh                    # backup، دریافت آخرین commit از GitHub، migrate، collectstatic، restart
 ./uninstall.sh --yes           # حذف برنامه و سرویس
 ./scripts/smoke_test.sh        # health، صفحهٔ ورود، static و مسیر ورود
 ```
 
-`update.sh` پوشهٔ `backups/YYYYmmdd-HHMMSS/` را با دیتابیس و media می‌سازد، پنج نسخهٔ آخر را نگه می‌دارد و `--no-backup` / `--no-pull` دارد.
+`update.sh` (در نصب systemd با `sudo`) ابتدا بررسی می‌کند `.env`، `db.sqlite3` (و `-wal/-shm`)، `media/`، `logs/` و `backups/` در git نادیده گرفته شده‌اند و tracked نیستند؛ سپس پوشهٔ `backups/YYYYmmdd-HHMMSS/` را با backup آنلاین SQLite، media و `.env` می‌سازد. اگر فایل tracked تغییر محلی داشته باشد یا branch محلی از `origin` جدا شده باشد متوقف می‌شود و هرگز reset/force-push/rebase نمی‌کند. در نهایت با `git merge --ff-only` به‌روزرسانی می‌کند، وابستگی‌ها را offline-first نصب، سرویس را متوقف، migrate و collectstatic را اجرا، سرویس را راه‌اندازی و `/health` را بررسی می‌کند. پنج backup موفق آخر نگه داشته می‌شود. گزینه‌ها: `--branch`، `--no-backup`، `--no-pull`، `--rebuild-venv`، `--reset-admin`.
 
 `uninstall.sh`:
 
@@ -183,15 +183,16 @@ sudo ./install.sh
 ```text
 expense/
 ├── config/                  تنظیمات، URLها، WSGI
-├── core/                    جلالی، ویجت‌ها، middleware، health،
+├── core/                    جلالی، geo (IP ایران)، ویجت‌ها، middleware، health،
 │                            media محافظت‌شده، template tags
+├── data/                    ir_ip_ranges.txt (CIDRهای ایران، آفلاین)
 ├── expenses/                Category، Expense، Income، Invoice، OCR
 ├── vehicles/                Vehicle، CarExpense، برنامهٔ نگهداری
 ├── dashboard/               داشبورد، نمودار، API یادآور، تنظیمات
 ├── templates/               base.html، ورود، صفحات، partials، admin
 ├── static/                  css/، js/، icons/، manifest، service_worker
 ├── locale/fa/               کاتالوگ gettext فارسی (.po/.mo)
-├── scripts/                 build_wheels، بررسی آفلاین، smoke test، common
+├── scripts/                 build_wheels، بررسی آفلاین، smoke test، update_ir_ranges.py، common
 ├── docs/                    همین راهنما، نسخهٔ انگلیسی، PROGRESS
 ├── wheels/                  wheelهای آفلاین
 ├── install.sh start.sh stop.sh restart.sh update.sh uninstall.sh
@@ -234,7 +235,8 @@ expense/
 | `SITE_TIMEZONE` | `Asia/Tehran` | `TIME_ZONE` جنگو |
 | `IDLE_TIMEOUT_SECONDS` | `900` | خروج خودکار سمت سرور |
 | `HTTPS` | `0` | کوکی امن، HSTS و SSL redirect |
-| `TRUST_PROXY` | `0` | رزرو برای تشخیص IP پشت پروکسی |
+| `TRUST_PROXY` | `0` | در صورت `1` بودن، اولین IP معتبر `X-Forwarded-For` برای تشخیص کشور خوانده می‌شود |
+| `GEOIP_MODE` | `local` | `local` = تشخیص با فهرست محلی؛ `off` = همیشه زبان پیش‌فرض |
 | `ADMIN_USERNAME` | `admin` | `ensure_admin` |
 | `ADMIN_PASSWORD` | `admin+123456` | `ensure_admin` |
 | `ADMIN_EMAIL` | `admin@example.com` | `ensure_admin` |
@@ -251,7 +253,7 @@ expense/
 SecurityMiddleware
 SessionMiddleware
 LocaleMiddleware              -> کوکی django_language
-ForceDefaultLanguageMiddleware-> در نبود کوکی، fa
+GeoLanguageFallbackMiddleware-> در نبود کوکی: IP ایران/خصوصی fa، خارج en، ذخیره در کوکی
 Common / CSRF
 AuthenticationMiddleware
 LoginRequiredMiddleware
@@ -301,6 +303,7 @@ PermissionsPolicyMiddleware   -> microphone=(self)
 - زبان‌ها: `fa` (RTL) و `en` (LTR).
 - متن‌های UI با `{% translate %}` / `gettext`؛ متن JS باید از سرور تزریق شود، نه هاردکد.
 - تغییر زبان با `core.views.language_toggle` انجام می‌شود که کوکی `django_language` را عوض و به همان صفحه redirect می‌کند.
+- در اولین بازدید (بدون کوکی) زبان از کشور IP انتخاب و در همان کوکی ذخیره می‌شود: IP عمومی ایران یا IP خصوصی/loopback → `fa`؛ IP عمومی خارج ایران → `en`؛ خطا/نبود فایل → `fa`. هیچ درخواست شبکه‌ای در مسیر request زده نمی‌شود؛ `data/ir_ip_ranges.txt` در حافظه cache می‌شود. `TRUST_PROXY=1` اجازهٔ خواندن `X-Forwarded-For` را می‌دهد. انتخاب صریح کاربر (کوکی موجود) همیشه اولویت دارد. فهرست را می‌توان به‌صورت اختیاری/آنلاین با `python3 scripts/update_ir_ranges.py` به‌روز کرد.
 - ترجمهٔ فارسی در `locale/fa/LC_MESSAGES/django.po` و `.mo` است. فایل `.mo` کامیت می‌شود تا نصب آفلاین به `gettext` نیاز نداشته باشد.
 - افزودن رشته: `{% translate "..." %}` یا `gettext`، افزودن msgid به `.po`، اجرای `python manage.py compilemessages` و کامیت هر دو `.po` و `.mo`. اسکریپت `scripts/build_translations.py` هم برای کاتالوگ سفارشی پروژه موجود است.
 

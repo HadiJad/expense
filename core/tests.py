@@ -1,7 +1,8 @@
 from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from core.jalali import fa_money, fa_num, jalali_parts, parse_amount, parse_jalali, parse_jalali_soft, parse_time_text
@@ -228,3 +229,101 @@ class LoginPageTests(TestCase):
             "/accounts/login/", {"username": "loginuser", "password": "pw!!123"}
         )
         self.assertEqual(resp.status_code, 302)
+
+    def test_login_page_has_no_clock_and_welcome_outside_card(self):
+        resp = self.client.get("/accounts/login/")
+        body = resp.content.decode()
+        self.assertNotContains(resp, 'id="live-clock"')
+        self.assertNotContains(resp, "header_clock.js")
+        intro = body.index('class="auth-intro"')
+        form = body.index('<form class="card auth-card"')
+        self.assertLess(intro, form)
+        self.assertIn("خوش آمدید", body[intro:form])
+        self.assertIn("برای ثبت هزینه‌ها و درآمدها وارد شوید.", body[intro:form])
+
+
+class GeoLanguageTests(TestCase):
+    """R-15: first-visit language from the visitor IP, cookie always wins."""
+
+    def test_iran_ip_gets_persian_and_cookie_is_saved(self):
+        resp = self.client.get("/accounts/login/", REMOTE_ADDR="2.144.0.1")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertEqual(self.client.cookies["django_language"].value, "fa")
+        self.assertEqual(resp["Content-Language"], "fa")
+
+    def test_foreign_ip_gets_english_and_cookie_is_saved(self):
+        resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertEqual(self.client.cookies["django_language"].value, "en")
+        self.assertEqual(resp["Content-Language"], "en")
+
+    def test_private_and_loopback_ips_get_persian(self):
+        for address in ("192.168.1.50", "10.0.0.7", "127.0.0.1", "::1"):
+            with self.subTest(address=address):
+                self.client.cookies.clear()
+                resp = self.client.get("/accounts/login/", REMOTE_ADDR=address)
+                self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+                self.assertEqual(self.client.cookies["django_language"].value, "fa")
+
+    def test_explicit_cookie_overrides_ip_detection(self):
+        self.client.cookies["django_language"] = "en"
+        resp = self.client.get("/accounts/login/", REMOTE_ADDR="2.144.0.1")
+        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertEqual(self.client.cookies["django_language"].value, "en")
+
+        self.client.cookies["django_language"] = "fa"
+        resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
+        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertEqual(self.client.cookies["django_language"].value, "fa")
+
+    def test_forwarded_for_is_ignored_unless_proxy_is_trusted(self):
+        resp = self.client.get(
+            "/accounts/login/",
+            REMOTE_ADDR="127.0.0.1",
+            HTTP_X_FORWARDED_FOR="8.8.8.8",
+        )
+        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+
+        self.client.cookies.clear()
+        with override_settings(TRUST_PROXY=True):
+            resp = self.client.get(
+                "/accounts/login/",
+                REMOTE_ADDR="127.0.0.1",
+                HTTP_X_FORWARDED_FOR="not-an-ip, 8.8.8.8, 2.144.0.1",
+            )
+        self.assertContains(resp, "Sign in to record your expenses and incomes.")
+        self.assertEqual(self.client.cookies["django_language"].value, "en")
+
+    def test_missing_ranges_file_and_disabled_mode_fall_back_to_persian(self):
+        with patch("core.geo._networks", return_value=((), (), (), ())):
+            resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
+        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+        self.assertEqual(self.client.cookies["django_language"].value, "fa")
+
+        self.client.cookies.clear()
+        with override_settings(GEOIP_MODE="off"):
+            resp = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
+        self.assertContains(resp, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
+
+    def test_ranges_include_ipv4_and_ipv6(self):
+        from core.geo import is_iran_ip
+
+        self.assertTrue(is_iran_ip("2.144.0.1"))
+        self.assertTrue(is_iran_ip("2a14:f680::1"))
+        self.assertFalse(is_iran_ip("8.8.8.8"))
+        self.assertFalse(is_iran_ip("not-an-ip"))
+
+    def test_language_toggle_uses_active_geo_language_first(self):
+        # First request has no cookie: the foreign IP selects en, then the
+        # toggle must switch to fa and its explicit cookie must not be
+        # overwritten by the fallback middleware.
+        resp = self.client.get(
+            "/i18n/toggle/?next=/accounts/login/",
+            REMOTE_ADDR="8.8.8.8",
+        )
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(self.client.cookies["django_language"].value, "fa")
+        page = self.client.get("/accounts/login/", REMOTE_ADDR="8.8.8.8")
+        self.assertContains(page, "برای ثبت هزینه‌ها و درآمدها وارد شوید.")
